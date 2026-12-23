@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// From "funny" (1) to "damn serious" (5).
+enum WishStyle {
+  UNHINGED
+  GOOFY
+  WARM
+  CINEMATIC
+  DAMN_SERIOUS
+}
+
+/// New Year scenes, all with fireworks.
+enum Scene {
+  PARIS
+  NEW_YORK
+  SYDNEY
+  ALPINE_CHALET
+  TROPICAL_BEACH
+}
+
+enum Bundle {
+  ONE
+  THREE
+  FIVE
+}
+
+enum OrderStatus {
+  DRAFT
+  CHECKOUT
+  PAID
+}
+
+enum PreviewStatus {
+  NONE
+  PROCESSING
+  READY
+  FAILED
+}
+
+/// DRAFT = preview stage (unpaid). PENDING → PROCESSING → SUCCEEDED/FAILED once paid.
+enum WishStatus {
+  DRAFT
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+}
+
+/// A cart of 1, 3 or 5 videos, paid in one Stripe Checkout.
+model Order {
+  id              String      @id @default(cuid())
+  bundle          Bundle?
+  status          OrderStatus @default(DRAFT)
+  amountCents     Int?
+  currency        String      @default("usd")
+  stripeSessionId String?     @unique
+  email           String?
+  ipHash          String?
+  wishes          Wish[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  paidAt          DateTime?
+  /// Set when the "your videos are ready" email has been sent.
+  emailSentAt     DateTime?
+  /// Buyer's timezone, and the instant it turns January 1 there: drives the two reminder emails.
+  timezone        String?
+  midnightAt      DateTime?
+  remindersOff    Boolean     @default(false)
+  reminderEarlyAt DateTime?
+  reminderFinalAt DateTime?
+
+  @@index([status, createdAt])
+  @@index([status, midnightAt])
+}
+
+model Wish {
+  id                  String        @id @default(cuid())
+  /// Short public id used in share links: wishyclips/w/<slug>
+  slug                String        @unique
+  orderId             String
+  order               Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  /// 1-based position inside the order (Video 1, Video 2…)
+  position            Int           @default(1)
+  scene               Scene
+  style               WishStyle
+  fromName            String
+  toName              String?
+  /// Spoken line in the video (≈15 words fit in 5s).
+  message             String?
+
+  /// Free still preview (Seedream), also used as the video's first frame.
+  previewStatus       PreviewStatus @default(NONE)
+  previewPredictionId String?       @unique
+  previewUrl          String?
+  previewAttempts     Int           @default(0)
+
+  /// Video (Seedance), started after payment.
+  status              WishStatus    @default(DRAFT)
+  prompt              String?
+  predictionId        String?       @unique
+  /// Permanent copy of the generated MP4 (Replicate URLs expire after 1h).
+  videoUrl            String?
+  error               String?
+  /// The one free re-generation of a paid video.
+  redoUsed            Boolean       @default(false)
+
+  /// SHA-256 of the requester IP, for rate limiting only.
+  ipHash              String?
+  views               Int           @default(0)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  completedAt         DateTime?
+  /// Video, preview and share link are removed after this date (30 days after generation).
+  expiresAt           DateTime?
+
+  @@index([expiresAt])
+  @@index([orderId])
+  @@index([ipHash, createdAt])
+}

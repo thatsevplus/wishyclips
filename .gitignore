@@ -1,0 +1,13 @@
+node_modules
+.next
+.turbo
+dist
+out
+.env
+.env*.local
+packages/db/src/generated
+*.log
+.vercel
+
+# Local file storage (dev)
+.local-storage

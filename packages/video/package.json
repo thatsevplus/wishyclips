@@ -1,0 +1,30 @@
+{
+  "name": "@bestwishes/video",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles": "./src/styles.ts",
+    "./scenes": "./src/scenes.ts",
+    "./prompts": "./src/prompts.ts",
+    "./finish": "./src/finish.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "gen:scenes": "tsx scripts/generate-scene-images.ts",
+    "gen:demos": "tsx scripts/generate-demo-images.ts",
+    "gen:demo-videos": "tsx scripts/generate-demo-videos.ts",
+    "gen:lettering": "tsx scripts/generate-lettering.ts"
+  },
+  "dependencies": {
+    "replicate": "^1.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "dotenv": "^17",
+    "sharp": "^0.35.6",
+    "tsx": "^4",
+    "typescript": "~5.9.3"
+  }
+}
