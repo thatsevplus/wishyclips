@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { MAX_MESSAGE_CHARS, shareText, whatsappUrl } from "@bestwishes/shared";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 
+const WHATSAPP_BUTTON = "btn w-full bg-[#25D366] text-night-950 hover:bg-[#34e374]";
+
 interface Props {
   url: string;
   videoUrl: string;
@@ -15,15 +17,14 @@ interface Props {
 }
 
 /**
- * What you can do with a finished video: send the file or a GIF so it plays in the
- * chat, send its link, download or copy it. "Other apps" shares the link.
+ * What you can do with a finished video: send it on WhatsApp, download it, copy
+ * its link or make a GIF of it.
  */
 export function ShareSheet({ url, videoUrl, fromName, toName, initialMessage, onSaveMessage }: Props) {
   const [message, setMessage] = useState(initialMessage ?? "");
   const [copied, setCopied] = useState(false);
 
   const full = shareText({ message, fromName, toName, url });
-  const text = full.slice(0, -url.length).trim();
 
   // Ready ahead of the tap: phones only open the share sheet straight after one.
   const [video, setVideo] = useState<File | null>(null);
@@ -36,7 +37,9 @@ export function ShareSheet({ url, videoUrl, fromName, toName, initialMessage, on
       .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
       .then((blob) => {
         const file = new File([blob], "happy-new-year.mp4", { type: "video/mp4" });
-        if (!cancelled && navigator.canShare?.({ files: [file] })) setVideo(file);
+        // Touch devices only: a computer's share panel rarely offers WhatsApp.
+        const phone = window.matchMedia("(pointer: coarse)").matches;
+        if (!cancelled && phone && navigator.canShare?.({ files: [file] })) setVideo(file);
       })
       .catch(() => {});
     return () => {
@@ -74,15 +77,6 @@ export function ShareSheet({ url, videoUrl, fromName, toName, initialMessage, on
     URL.revokeObjectURL(a.href);
   }
 
-  async function otherApps() {
-    if (!navigator.share) return copy();
-    try {
-      await navigator.share({ title: "Happy New Year! 🎆", text, url });
-    } catch {
-      /* user cancelled */
-    }
-  }
-
   async function copy() {
     await navigator.clipboard.writeText(url);
     setCopied(true);
@@ -101,20 +95,18 @@ export function ShareSheet({ url, videoUrl, fromName, toName, initialMessage, on
         aria-label="Message sent with the video"
         className="glass resize-none rounded-xl px-4 py-3 text-left text-base text-champagne placeholder:text-champagne/40 focus:border-gold-400/70 focus:outline-none"
       />
-      {video && (
-        <button type="button" onClick={() => send(video)} className="btn btn-primary w-full">
-          ▶ Send the video
+      {/* Phones attach the video itself, so it plays in the chat. Elsewhere WhatsApp only accepts a link. */}
+      {video ? (
+        <button type="button" onClick={() => send(video)} className={WHATSAPP_BUTTON}>
+          <WhatsAppIcon className="h-5 w-5" />
+          Send on WhatsApp
         </button>
+      ) : (
+        <a href={whatsappUrl(full)} target="_blank" rel="noopener noreferrer" className={WHATSAPP_BUTTON}>
+          <WhatsAppIcon className="h-5 w-5" />
+          Send on WhatsApp
+        </a>
       )}
-      <a
-        href={whatsappUrl(full)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="btn w-full bg-[#25D366] text-night-950 hover:bg-[#34e374]"
-      >
-        <WhatsAppIcon className="h-5 w-5" />
-        {video ? "Send the link on WhatsApp" : "Send on WhatsApp"}
-      </a>
       <div className="grid grid-cols-2 gap-2">
         <a href={videoUrl} download="happy-new-year.mp4" className="btn btn-ghost whitespace-nowrap px-2 text-sm">
           ⬇ Download
@@ -129,12 +121,9 @@ export function ShareSheet({ url, videoUrl, fromName, toName, initialMessage, on
         </button>
       ) : (
         <button type="button" onClick={makeGif} disabled={gif === "making"} className="btn btn-ghost w-full">
-          {gif === "making" ? "Making your GIF…" : gif === "failed" ? "GIF failed, try again" : "Make a GIF (no sound)"}
+          {gif === "making" ? "Making your GIF…" : gif === "failed" ? "GIF failed, try again" : "Create a GIF"}
         </button>
       )}
-      <button type="button" onClick={otherApps} className="mt-1 text-xs text-champagne/50 underline hover:text-champagne">
-        Other apps
-      </button>
     </div>
   );
 }

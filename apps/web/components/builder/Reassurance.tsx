@@ -1,7 +1,7 @@
 const POINTS = [
   { title: "One free redo included", text: "Not happy with the first take? Get another.", path: "M4 12a8 8 0 1 1 2.6 5.9M4 20v-5h5" },
   { title: "Available for 30 days", text: "Watch, send or download it any time.", path: "M5 5h14v15H5zM5 10h14M9 3v4M15 3v4" },
-  { title: "Plays right in your messages", text: "Send it as a video or a looping GIF.", path: "M4 5h16v11H9l-5 4zM10 8.5l5 2.5-5 2.5z" },
+  { title: "Plays right in your messages", text: "Send the video on WhatsApp, or a looping GIF.", path: "M4 5h16v11H9l-5 4zM10 8.5l5 2.5-5 2.5z" },
 ];
 
 /** Why it is safe to pay. */

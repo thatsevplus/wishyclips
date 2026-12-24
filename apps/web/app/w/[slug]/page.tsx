@@ -12,7 +12,7 @@ import { isExpired } from "@/lib/wishes";
 const getWish = cache((slug: string) => prisma.wish.findUnique({ where: { slug } }));
 
 function headline(fromName: string, toName: string | null) {
-  return toName ? `${toName}, ${fromName} sent you a New Year wish 🎆` : `${fromName} sent you a New Year wish 🎆`;
+  return toName ? `${toName}, ${fromName} sent you a New Year wish 🍾` : `${fromName} sent you a New Year wish 🍾`;
 }
 
 export async function generateMetadata({ params }: PageProps<"/w/[slug]">): Promise<Metadata> {
