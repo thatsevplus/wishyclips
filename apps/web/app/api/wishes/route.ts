@@ -5,7 +5,7 @@ import { prisma } from "@bestwishes/db";
 import { MAX_MESSAGE_CHARS, MAX_VIDEOS } from "@bestwishes/shared";
 import { SCENES, WISH_STYLES, createPreview } from "@bestwishes/video";
 import { STORAGE } from "@/lib/storage";
-import { MAX_PREVIEW_ATTEMPTS, REPLICATE_WEBHOOK_URL } from "@/lib/env";
+import { MAX_PREVIEW_ATTEMPTS, HIGGSFIELD_WEBHOOK_URL } from "@/lib/env";
 import { hashIp, isPreviewRateLimited } from "@/lib/rate-limit";
 import { serializeWish } from "@/lib/wishes";
 
@@ -64,7 +64,7 @@ export async function POST(req: Request) {
   }
 
   // Fail early and clearly, before writing anything to the database.
-  const missing = ["DATABASE_URL", "REPLICATE_API_TOKEN"].filter((k) => !process.env[k]);
+  const missing = ["DATABASE_URL", "HIGGSFIELD_API_KEY"].filter((k) => !process.env[k]);
   if (STORAGE === "none") missing.push("BLOB_READ_WRITE_TOKEN or BLOB_STORE_ID");
   if (missing.length) {
     console.error(`[wishes] missing env: ${missing.join(", ")}`);
@@ -130,13 +130,13 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { prediction } = await createPreview({
+    const { id } = await createPreview({
       scene: input.scene,
       style: input.style,
       faces,
-      webhookUrl: REPLICATE_WEBHOOK_URL,
+      webhookUrl: HIGGSFIELD_WEBHOOK_URL,
     });
-    wish = await prisma.wish.update({ where: { id: wish.id }, data: { previewPredictionId: prediction.id } });
+    wish = await prisma.wish.update({ where: { id: wish.id }, data: { previewPredictionId: id } });
   } catch (err) {
     console.error("[preview] create failed", err);
     wish = await prisma.wish.update({

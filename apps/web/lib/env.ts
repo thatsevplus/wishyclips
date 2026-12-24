@@ -3,9 +3,8 @@ export const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:300
 /** How long videos and share links stay available. */
 export const LINK_TTL_DAYS = 30;
 
-/** Replicate and Higgsfield can only call us back on a public https URL. */
+/** Higgsfield can only call us back on a public https URL. */
 export const WEBHOOKS_ENABLED = APP_URL.startsWith("https://");
-export const REPLICATE_WEBHOOK_URL = WEBHOOKS_ENABLED ? `${APP_URL}/api/webhooks/replicate` : undefined;
 export const HIGGSFIELD_WEBHOOK_URL = WEBHOOKS_ENABLED ? `${APP_URL}/api/webhooks/higgsfield` : undefined;
 
 /** New draft wishes (free previews) per IP per hour. */

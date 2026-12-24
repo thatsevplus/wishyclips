@@ -50,8 +50,8 @@ export default function PrivacyPage() {
         <li>
           <strong>Face photos: we never store them.</strong> They are sent to the AI model to make your preview and are
           not saved on our servers or in our database. That is why we ask for them again if you want to change a preview
-          after reloading the page. Our AI provider, Replicate, automatically deletes the data of each request shortly
-          after processing.
+          after reloading the page. To make the preview, they are uploaded to the temporary storage of our AI provider,
+          Higgsfield, which keeps and deletes them under its own policy.
         </li>
         <li>
           <strong>Previews of unpaid drafts:</strong> deleted after 48 hours.
@@ -68,8 +68,8 @@ export default function PrivacyPage() {
 
       <h2>4. Who processes it for us</h2>
       <ul>
-        <li><strong>Replicate</strong> (USA): runs the Seedream AI model that creates your free preview from your photos.</li>
-        <li><strong>Higgsfield</strong> (USA): receives your approved preview picture and turns it into the video.</li>
+        <li><strong>Higgsfield</strong> (USA): receives your photos to create your free preview, and your approved preview to create the video.</li>
+        <li><strong>ByteDance</strong>: its Seedream model, run through Higgsfield, generates the preview.</li>
         <li><strong>Meta</strong> (USA): its Muse Video model, run through Higgsfield, generates that video.</li>
         <li><strong>Vercel</strong> (USA/EU): hosting and file storage (previews and videos).</li>
         <li><strong>Neon</strong> (USA): database.</li>

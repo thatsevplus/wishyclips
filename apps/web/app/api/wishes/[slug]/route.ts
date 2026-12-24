@@ -7,7 +7,7 @@ import { refreshWish, serializeWish } from "@/lib/wishes";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-/** GET /api/wishes/:slug — polling. Syncs preview/video state with Replicate. */
+/** GET /api/wishes/:slug — polling. Syncs preview/video state with Higgsfield. */
 export async function GET(_req: Request, ctx: RouteContext<"/api/wishes/[slug]">) {
   const { slug } = await ctx.params;
   const wish = await prisma.wish.findUnique({ where: { slug } });

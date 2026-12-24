@@ -32,7 +32,7 @@ export function localPath(key: string): string | null {
   return full.startsWith(LOCAL_ROOT + path.sep) ? full : null;
 }
 
-/** Download a (short-lived) Replicate output. */
+/** Download a (short-lived) model output. */
 export async function download(sourceUrl: string) {
   const res = await fetch(sourceUrl);
   if (!res.ok) throw new Error(`Could not download output (${res.status})`);
@@ -58,7 +58,7 @@ export async function saveFile(data: Buffer, type: string, folder: "previews" | 
   throw new Error("No storage configured (connect a Vercel Blob store)");
 }
 
-/** What to hand to Replicate: public URLs as-is, local files as their contents. */
+/** What to hand to the video model: public URLs as-is, local files as their contents. */
 export async function toModelInput(url: string): Promise<string | Blob> {
   if (!url.startsWith(LOCAL_URL_PREFIX)) return url;
   const file = localPath(url.slice(LOCAL_URL_PREFIX.length));

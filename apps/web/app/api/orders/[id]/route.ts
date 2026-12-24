@@ -7,7 +7,7 @@ import { getOrderView } from "@/lib/orders";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-/** GET /api/orders/:id — every video of the order, refreshed from Replicate. */
+/** GET /api/orders/:id — every video of the order, refreshed from Higgsfield. */
 export async function GET(_req: Request, ctx: RouteContext<"/api/orders/[id]">) {
   const { id } = await ctx.params;
   const order = await getOrderView(id, true);

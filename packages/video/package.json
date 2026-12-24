@@ -17,9 +17,6 @@
     "gen:demo-videos": "tsx scripts/generate-demo-videos.ts",
     "gen:lettering": "tsx scripts/generate-lettering.ts"
   },
-  "dependencies": {
-    "replicate": "^1.4.0"
-  },
   "devDependencies": {
     "@types/node": "^22",
     "dotenv": "^17",

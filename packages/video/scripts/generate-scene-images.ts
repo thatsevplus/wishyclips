@@ -1,6 +1,6 @@
 /**
  * One-off: generates the 5 scene background pictures with Seedream and saves
- * them into apps/web/public/scenes/. Needs REPLICATE_API_TOKEN in the root .env.local.
+ * them into apps/web/public/scenes/. Needs HIGGSFIELD_API_KEY in the root .env.local.
  *
  *   pnpm --filter @bestwishes/video gen:scenes          # only missing files
  *   pnpm --filter @bestwishes/video gen:scenes --force  # regenerate all
@@ -12,7 +12,7 @@ import path from "node:path";
 import { config } from "dotenv";
 import sharp from "sharp";
 import { SCENE_LIST } from "../src/scenes";
-import { firstOutputUrl, getReplicate } from "../src/replicate";
+import { generateImage } from "../src/higgsfield";
 
 const root = path.resolve(import.meta.dirname, "../../..");
 config({ path: [path.join(root, ".env.local"), path.join(root, ".env")], quiet: true });
@@ -27,7 +27,6 @@ async function optimize(input: Buffer, file: string) {
   await writeFile(file, out);
   return out.length;
 }
-const model = (process.env.PREVIEW_MODEL ?? "bytedance/seedream-4.5") as `${string}/${string}`;
 
 await mkdir(path.join(outDir, "scenes"), { recursive: true });
 
@@ -42,18 +41,7 @@ for (const scene of SCENE_LIST) {
     continue;
   }
   console.log(`… ${scene.label}`);
-  const output = await getReplicate().run(model, {
-    input: {
-      prompt: `${scene.imagePrompt}. Cinematic wide establishing shot, no people, no text, rich midnight-blue and gold tones, photorealistic.`,
-      aspect_ratio: "3:4",
-      size: "2K",
-      max_images: 1,
-      sequential_image_generation: "disabled",
-    },
-  });
-  const url = firstOutputUrl(output);
-  if (!url) throw new Error(`No output for ${scene.key}`);
-  const res = await fetch(url);
-  const size = await optimize(Buffer.from(await res.arrayBuffer()), file);
+  const image = await generateImage(`${scene.imagePrompt}. Cinematic wide establishing shot, no people, no text, rich midnight-blue and gold tones, photorealistic.`, "3:4");
+  const size = await optimize(image, file);
   console.log(`✓ ${scene.image} ${Math.round(size / 1024)} KB`);
 }

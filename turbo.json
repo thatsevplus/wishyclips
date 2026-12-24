@@ -2,10 +2,9 @@
   "$schema": "https://turbo.build/schema.json",
   "globalEnv": [
     "DATABASE_URL",
-    "REPLICATE_API_TOKEN",
-    "REPLICATE_WEBHOOK_SECRET",
     "HIGGSFIELD_API_KEY",
     "VIDEO_MODEL",
+    "HIGGSFIELD_PREVIEW_MODEL",
     "BLOB_READ_WRITE_TOKEN",
     "BLOB_STORE_ID",
     "STRIPE_SECRET_KEY",

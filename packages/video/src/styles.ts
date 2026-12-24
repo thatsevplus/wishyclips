@@ -1,4 +1,4 @@
-// Client-safe: no Replicate import here, so the UI can use these lists.
+// Client-safe: no API client here, so the UI can use these lists.
 
 export const WISH_STYLES = ["UNHINGED", "GOOFY", "WARM", "CINEMATIC", "DAMN_SERIOUS"] as const;
 export type WishStyleKey = (typeof WISH_STYLES)[number];

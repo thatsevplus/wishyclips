@@ -16,21 +16,20 @@ apps/web                      Next.js 16 (App Router), landing page = the app
   app/api/wishes/             POST draft + free preview · GET/PATCH /:slug
   app/api/checkout/           Validates cart + add-ons → Stripe Checkout
   app/api/orders/[id]/        Order status (all videos)
-  app/api/webhooks/replicate  Preview completions (signed)
-  app/api/webhooks/higgsfield Video completions (state re-read from Higgsfield)
+  app/api/webhooks/higgsfield Preview and video completions (state re-read from Higgsfield)
   app/api/webhooks/stripe     checkout.session.completed → start videos
   app/api/cron/deliver        midnight reminder emails + purge old drafts
   components/builder/         Builder, WishEditor, PreviewCard, OrderPanel
   public/demo/                ← one example per vibe (.jpg); add goofy.mp4 etc. to play clips
 packages/db                   Prisma 7 + Neon adapter (Order, Wish)
-packages/video                Seedream preview (Replicate) + Muse video (Higgsfield), scenes, styles, prompts
+packages/video                Seedream preview + Muse video (both on Higgsfield), scenes, styles, prompts
 packages/shared               Client-safe pricing, New Year timezone math, phone validation
 ```
 
 ## Flow
 
 1. **Draft + free preview.** Photos are downscaled in the browser, sent to `POST /api/wishes` and passed
-   straight to **Seedream 4.5**. **Face photos are never stored.** The 9:16 still is shown with a watermark.
+   straight to **Seedream 5.0 Pro** (on Higgsfield). **Face photos are never stored.** The 9:16 still is shown with a watermark.
 2. **Bundle.** 1 or 3 videos, each personalized in its own tab.
 3. **Checkout.** Every video needs an up-to-date preview. Then Stripe Checkout.
 4. **Paid.** **Muse Video 2.0** (Higgsfield) animates the approved still; ffmpeg trims it to 5s and stamps "Happy New Year".
@@ -60,7 +59,7 @@ pnpm dev                 # http://localhost:3000
 
 Put secrets in the root `.env.local` (see `.env.example`). For local testing without
 Stripe, set `DEV_SKIP_PAYMENT=true`, which only works outside production.
-Webhooks need https: locally the app polls Replicate and Higgsfield instead. Use a tunnel and
+Webhooks need https: locally the app polls Higgsfield instead. Use a tunnel and
 `stripe listen --forward-to localhost:3000/api/webhooks/stripe` to test them.
 
 ## Sharing

@@ -1,5 +1,8 @@
-/** Paid videos: Meta's Muse Video, run through the Higgsfield API. */
-import { buildVideoPrompt } from "./prompts";
+/**
+ * Both generations run through the Higgsfield API: the free preview still (Seedream)
+ * and the paid video (Meta's Muse Video).
+ */
+import { buildPreviewPrompt, buildVideoPrompt } from "./prompts";
 import type { SceneKey } from "./scenes";
 import type { WishStyleKey } from "./styles";
 
@@ -7,6 +10,7 @@ export const VIDEO_DURATION_SECONDS = 5;
 
 const API = "https://api.higgsfield.ai";
 const videoModel = () => process.env.VIDEO_MODEL ?? "meta/muse-video-2.0/reference-to-video";
+const previewModel = () => process.env.HIGGSFIELD_PREVIEW_MODEL ?? "bytedance/seedream/v5.0/pro/edit";
 
 /**
  * Authenticated JSON call. A throttled request (429) was not accepted, so it is
@@ -30,7 +34,10 @@ async function call<T>(url: string, body?: unknown): Promise<T> {
   }
 }
 
-/** A still kept on local disk has no public URL: put it in Higgsfield's temporary storage. */
+/**
+ * The API only takes http(s) URLs, so face photos and local stills go through
+ * Higgsfield's temporary storage.
+ */
 async function uploadImage(file: Blob): Promise<string> {
   const upload = await call<{ public_url: string; upload_url: string; upload_headers: Record<string, string> }>(
     `${API}/files/generate-upload-url`,
@@ -40,6 +47,38 @@ async function uploadImage(file: Blob): Promise<string> {
   const res = await fetch(upload.upload_url, { method: "PUT", headers: upload.upload_headers, body: file });
   if (!res.ok) throw new Error(`Higgsfield upload failed (${res.status})`);
   return upload.public_url;
+}
+
+async function submit(model: string, body: unknown, webhookUrl?: string) {
+  const hook = webhookUrl ? `?hf_webhook=${encodeURIComponent(webhookUrl)}` : "";
+  const { request_id } = await call<{ request_id: string }>(`${API}/${model}${hook}`, body);
+  return request_id;
+}
+
+/** Step 1 (free): a still image of the two faces in the chosen scene. */
+export async function createPreview(input: {
+  scene: SceneKey;
+  style: WishStyleKey;
+  /** The two face photos. Never stored by us. */
+  faces: [Blob, Blob];
+  webhookUrl?: string;
+}) {
+  const prompt = buildPreviewPrompt(input);
+  const image_urls = await Promise.all(input.faces.map(uploadImage));
+  const id = await submit(previewModel(), { prompt, image_urls, resolution: "1.5k", aspect_ratio: "9:16" }, input.webhookUrl);
+  return { id, prompt };
+}
+
+/** One-off artwork for the site (scripts/): text to image, waits for the result. */
+export async function generateImage(prompt: string, aspectRatio: "9:16" | "3:4"): Promise<Buffer> {
+  const id = await submit("bytedance/seedream/v5.0/pro/text-to-image", { prompt, resolution: "1.5k", aspect_ratio: aspectRatio });
+  for (;;) {
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    const state = await getRequest(id);
+    if (state.status === "queued" || state.status === "in_progress") continue;
+    if (!state.imageUrl) throw new Error(state.error ?? `Image ${state.status}`);
+    return Buffer.from(await (await fetch(state.imageUrl)).arrayBuffer());
+  }
 }
 
 /** Step 2 (paid): animate the approved still. Trim and lettering come after (finish.ts). */
@@ -54,27 +93,32 @@ export async function createVideo(input: {
 }) {
   const prompt = buildVideoPrompt(input);
   const image = typeof input.firstFrame === "string" ? input.firstFrame : await uploadImage(input.firstFrame);
-  const hook = input.webhookUrl ? `?hf_webhook=${encodeURIComponent(input.webhookUrl)}` : "";
-  const { request_id } = await call<{ request_id: string }>(`${API}/${videoModel()}${hook}`, {
+  const id = await submit(videoModel(), {
     prompt,
     image_urls: [image],
     // Whole seconds, 4 minimum.
     duration: Math.max(4, Math.ceil(input.seconds ?? VIDEO_DURATION_SECONDS)),
     resolution: "720p",
     aspect_ratio: "9:16",
-  });
-  return { id: request_id, prompt };
+  }, input.webhookUrl);
+  return { id, prompt };
 }
 
-export interface VideoState {
+export interface RequestState {
   status: "queued" | "in_progress" | "completed" | "failed" | "nsfw" | "canceled";
-  url: string | null;
+  videoUrl: string | null;
+  imageUrl: string | null;
   error: string | null;
 }
 
-export async function getVideo(id: string): Promise<VideoState> {
-  const r = await call<{ status: VideoState["status"]; video?: { url?: string }; error?: unknown }>(
+export async function getRequest(id: string): Promise<RequestState> {
+  const r = await call<{ status: RequestState["status"]; video?: { url?: string }; images?: { url?: string }[]; error?: unknown }>(
     `${API}/requests/${encodeURIComponent(id)}/status`,
   );
-  return { status: r.status, url: r.video?.url ?? null, error: r.error ? String(r.error) : null };
+  return {
+    status: r.status,
+    videoUrl: r.video?.url ?? null,
+    imageUrl: r.images?.[0]?.url ?? null,
+    error: r.error ? String(r.error) : null,
+  };
 }

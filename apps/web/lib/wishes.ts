@@ -1,5 +1,5 @@
 import { prisma, type Wish } from "@bestwishes/db";
-import { createVideo, firstOutputUrl, getPrediction, getVideo, type Prediction, type VideoState } from "@bestwishes/video";
+import { createVideo, getRequest, type RequestState } from "@bestwishes/video";
 import { maybeSendOrderEmail } from "./email";
 import { deleteFiles, download, saveFile, toModelInput } from "./storage";
 import { finishAndStore } from "./video";
@@ -44,14 +44,13 @@ export type WishDTO = ReturnType<typeof serializeWish>;
 
 // ─── Preview (Seedream still) ──────────────────────────────────────────────
 
-export async function applyPreviewPrediction(wish: Wish, prediction: Prediction): Promise<Wish> {
+export async function applyPreviewState(wish: Wish, requestId: string, state: RequestState): Promise<Wish> {
   // Ignore results from an older preview attempt.
-  if (wish.previewPredictionId !== prediction.id || wish.previewStatus !== "PROCESSING") return wish;
+  if (wish.previewPredictionId !== requestId || wish.previewStatus !== "PROCESSING") return wish;
 
-  if (prediction.status === "succeeded") {
-    const src = firstOutputUrl(prediction.output);
-    if (!src) return failPreview(wish, "No image output");
-    const still = await download(src);
+  if (state.status === "completed") {
+    if (!state.imageUrl) return failPreview(wish, "No image output");
+    const still = await download(state.imageUrl);
     const url = await saveFile(still.data, still.type, "previews", wish.slug);
     const old = wish.previewUrl;
     const updated = await prisma.wish.update({
@@ -61,8 +60,8 @@ export async function applyPreviewPrediction(wish: Wish, prediction: Prediction)
     if (old && old !== url) await deleteFiles([old]);
     return updated;
   }
-  if (prediction.status === "failed" || prediction.status === "canceled") {
-    return failPreview(wish, String(prediction.error ?? prediction.status));
+  if (state.status === "failed" || state.status === "nsfw" || state.status === "canceled") {
+    return failPreview(wish, state.error ?? state.status);
   }
   return wish;
 }
@@ -115,13 +114,13 @@ export async function redoVideo(wishId: string): Promise<boolean> {
   return true;
 }
 
-export async function applyVideoState(wish: Wish, video: VideoState): Promise<Wish> {
+export async function applyVideoState(wish: Wish, video: RequestState): Promise<Wish> {
   if (isVideoTerminal(wish)) return wish;
 
   if (video.status === "completed") {
-    if (!video.url) return failVideo(wish, "Request completed without a video output");
+    if (!video.videoUrl) return failVideo(wish, "Request completed without a video output");
     // The model's copy is temporary, so keep our own for share links.
-    const url = await finishAndStore(video.url, wish.slug, wish.lettering);
+    const url = await finishAndStore(video.videoUrl, wish.slug, wish.lettering);
     const previous = wish.videoUrl;
     const res = await prisma.wish.updateMany({
       where: { id: wish.id, status: "PROCESSING" },
@@ -169,10 +168,10 @@ async function failVideo(wish: Wish, error: string) {
 export async function refreshWish(wish: Wish): Promise<Wish> {
   try {
     if (wish.previewStatus === "PROCESSING" && wish.previewPredictionId) {
-      wish = await applyPreviewPrediction(wish, await getPrediction(wish.previewPredictionId));
+      wish = await applyPreviewState(wish, wish.previewPredictionId, await getRequest(wish.previewPredictionId));
     }
     if (wish.status === "PROCESSING" && wish.predictionId) {
-      wish = await applyVideoState(wish, await getVideo(wish.predictionId));
+      wish = await applyVideoState(wish, await getRequest(wish.predictionId));
     }
   } catch (err) {
     console.error(`[wishes] refresh ${wish.slug} failed`, err);
@@ -180,14 +179,8 @@ export async function refreshWish(wish: Wish): Promise<Wish> {
   return wish;
 }
 
-/** Replicate webhook: preview stills. */
-export async function handleReplicatePrediction(prediction: Prediction) {
-  const wish = await prisma.wish.findUnique({ where: { previewPredictionId: prediction.id } });
-  return wish ? applyPreviewPrediction(wish, prediction) : null;
-}
-
 /** Higgsfield webhook: only a nudge. The state is re-read from their API, never from the request. */
-export async function handleVideoNotification(requestId: string) {
-  const wish = await prisma.wish.findUnique({ where: { predictionId: requestId } });
+export async function handleRequestNotification(requestId: string) {
+  const wish = await prisma.wish.findFirst({ where: { OR: [{ predictionId: requestId }, { previewPredictionId: requestId }] } });
   return wish ? refreshWish(wish) : null;
 }
