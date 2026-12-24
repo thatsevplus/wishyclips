@@ -37,9 +37,11 @@ export default function Home() {
 
       <section className="flex flex-col items-center pt-6 pb-14 text-center sm:pt-12 lg:pb-20">
         <h1 className="font-display text-[2.75rem] font-extrabold leading-[0.95] tracking-tight sm:text-7xl">
-          <span className="text-shimmer">Forget boring</span>
+          Forget boring
           <br />
-          messages.
+          messages,
+          <br />
+          <span className="text-shimmer">SEND LAUGH.</span>
         </h1>
         <p className="mt-4 whitespace-nowrap text-[length:min(3.55vw,1.125rem)] text-champagne/75 sm:mt-5 sm:text-lg">
           Wish New Year to your loved ones with funny videos.

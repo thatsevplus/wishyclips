@@ -11,3 +11,6 @@ packages/db/src/generated
 
 # Local file storage (dev)
 .local-storage
+
+# Marketing videos: kept on disk, never committed
+marketing/
