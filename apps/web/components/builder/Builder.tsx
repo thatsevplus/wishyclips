@@ -279,7 +279,6 @@ export function Builder({ initialScene }: { initialScene?: SceneKey }) {
             <>
               <div>
                 <h2 className="font-display text-3xl font-bold">Free preview</h2>
-                <p className="mt-1 text-champagne/70">Check the scene before you pay. No charge for this still.</p>
                 <p className="mt-2 text-xs text-champagne/55">🔒 We do not keep or store your pictures.</p>
               </div>
 

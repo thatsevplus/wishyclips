@@ -68,6 +68,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ url: `${APP_URL}/order/${orderId}` });
   }
 
+  // Send the buyer back to the address they paid from: it surely loads for them, and their cart is saved there.
+  const origin = new URL(req.url).origin;
+
   const session = await getStripe().checkout.sessions.create({
     mode: "payment",
     // Coupon field on the Stripe page. Codes are created in the Stripe dashboard.
@@ -85,8 +88,8 @@ export async function POST(req: Request) {
     metadata: { ...cartMetadata(cart), terms_accepted_at: new Date().toISOString() },
     client_reference_id: orderId,
     expires_at: Math.floor(Date.now() / 1000) + CHECKOUT_TTL_SECONDS,
-    success_url: `${APP_URL}/order/${orderId}?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${APP_URL}/?order=${orderId}#create`,
+    success_url: `${origin}/order/${orderId}?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${origin}/?order=${orderId}#create`,
   });
 
   await prisma.order.update({ where: { id: orderId }, data: { stripeSessionId: session.id } });
