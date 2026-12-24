@@ -67,7 +67,7 @@ export function TimeZonePicker({ value, onChange }: { value: string; onChange: (
             aria-label="Search your city"
             className="w-full border-b border-white/15 bg-transparent py-2 text-base text-champagne placeholder:text-champagne/35 focus:border-gold-400 focus:outline-none"
           />
-          <ul className="mt-1 max-h-48 overflow-y-auto [scrollbar-width:thin]">
+          <ul className="mt-1 max-h-48 overflow-y-auto pr-4 [scrollbar-color:rgba(255,255,255,0.2)_transparent] [scrollbar-width:thin]">
             {results.map((tz) => (
               <li key={tz}>
                 <button

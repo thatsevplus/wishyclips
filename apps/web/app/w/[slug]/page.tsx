@@ -5,6 +5,7 @@ import { cache } from "react";
 import { prisma } from "@bestwishes/db";
 import { STYLES } from "@bestwishes/video/styles";
 import { ShareSheet } from "@/components/ShareSheet";
+import { SoundVideo } from "@/components/SoundVideo";
 import { WishPending } from "@/components/WishPending";
 import { wishUrl } from "@/lib/env";
 import { isExpired } from "@/lib/wishes";
@@ -66,12 +67,8 @@ export default async function WishPage({ params }: PageProps<"/w/[slug]">) {
         </p>
       ) : wish.videoUrl ? (
         <>
-          <video
+          <SoundVideo
             src={wish.videoUrl}
-            autoPlay
-            loop
-            playsInline
-            controls
             className="aspect-[9/16] max-h-[65vh] rounded-3xl bg-black shadow-[0_30px_100px_-20px_#f2c14e55]"
           />
           {wish.message && <p className="max-w-sm whitespace-pre-line text-lg text-champagne">“{wish.message}”</p>}

@@ -57,9 +57,6 @@ export function MidnightGuide({ orderId, reminders }: { orderId: string; reminde
           </li>
         ))}
       </ol>
-      <p className="mt-3 text-xs text-champagne/50">
-        WhatsApp is still rolling out scheduling. If you don&apos;t see it, use our reminders.
-      </p>
 
       <p className="mt-4 text-sm text-champagne/75">
         Get an email on December 31 at {time(120)} and {time(10)}, with the link and a WhatsApp button.

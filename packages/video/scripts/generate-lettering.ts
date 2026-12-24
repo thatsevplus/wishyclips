@@ -6,19 +6,26 @@ import sharp from "sharp";
 const year = Number(process.argv[2] ?? new Date().getFullYear() + 1);
 const dir = path.resolve(import.meta.dirname, "../../../apps/web/public/lettering");
 
-const gradient = (from: string, to: string) =>
-  `<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient>`;
-
-/** Two centred lines: the greeting at y=130, the year at y=245. */
-function lines(attrs: string, sizes: [number, number], greeting = "Happy New Year") {
-  return `<text x="360" y="130" font-size="${sizes[0]}" text-anchor="middle" paint-order="stroke" ${attrs}>${greeting}</text>
-  <text x="360" y="245" font-size="${sizes[1]}" text-anchor="middle" paint-order="stroke" ${attrs}>${year}</text>`;
-}
-
 const styles: Record<string, string> = {
-  gold:
-    `<defs>${gradient("#fff3c4", "#eab238")}</defs>` +
-    lines(`font-family="'Segoe Script','Brush Script MT',cursive" font-weight="bold" fill="url(#g)" stroke="#2a1600" stroke-width="7"`, [74, 92]),
+  // A midnight flip clock: one card per digit of the new year.
+  countdown: (() => {
+    const cards = [...String(year)]
+      .map((digit, i) => {
+        const x = 118 + i * 124;
+        return `<rect x="${x}" y="108" width="112" height="164" rx="16" fill="#000" opacity="0.4" transform="translate(0 8)"/>
+          <rect x="${x}" y="108" width="112" height="164" rx="16" fill="#fff6e0"/>
+          <path d="M${x} 190h112v66q0 16-16 16h-80q-16 0-16-16z" fill="#f0dfb4"/>
+          <text x="${x + 56}" y="238" font-size="136" text-anchor="middle" fill="#0b1030">${digit}</text>
+          <path d="M${x} 190h112" stroke="#0b1030" stroke-width="4"/>
+          <path d="M${x} 180v20M${x + 112} 180v20" stroke="#f2c14e" stroke-width="10" stroke-linecap="round"/>`;
+      })
+      .join("");
+    return `<g font-family="Bahnschrift,'Arial Narrow',sans-serif" font-weight="bold">
+      <rect x="150" y="22" width="420" height="64" rx="32" fill="#0b1030" stroke="#f2c14e" stroke-width="3"/>
+      <text x="362" y="68" font-size="40" letter-spacing="4" text-anchor="middle" fill="#ffd66b">HAPPY NEW YEAR</text>
+      ${cards}
+    </g>`;
+  })(),
   // Upright serif capitals in polished gold, with a deep bronze edge.
   luxe: (() => {
     const text = (d: number, attrs: string) =>

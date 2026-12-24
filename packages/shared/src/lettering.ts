@@ -5,12 +5,12 @@ export const LETTERINGS = ["GOLD", "LUXE", "RETRO", "CONFETTI"] as const;
 export type LetteringKey = (typeof LETTERINGS)[number];
 
 export const LETTERING_DEFS: Record<LetteringKey, { label: string; image: string }> = {
-  GOLD: { label: "Golden script", image: "/lettering/gold.png" },
+  GOLD: { label: "Countdown", image: "/lettering/countdown.png" },
   LUXE: { label: "Gold luxe", image: "/lettering/luxe.png" },
   RETRO: { label: "Retro disco", image: "/lettering/retro.png" },
   CONFETTI: { label: "Confetti pop", image: "/lettering/confetti.png" },
 };
 
-/** Anything unknown (older carts, older rows) falls back to the golden script. */
+/** Anything unknown (older carts, older rows) falls back to the countdown. */
 export const toLettering = (value: unknown): LetteringKey =>
   LETTERINGS.includes(value as LetteringKey) ? (value as LetteringKey) : "GOLD";

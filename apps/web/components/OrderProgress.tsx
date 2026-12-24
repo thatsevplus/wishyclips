@@ -8,6 +8,7 @@ import { ChampagneLoader } from "./ChampagneLoader";
 import { MidnightGuide } from "./MidnightGuide";
 import { RedoButton } from "./RedoButton";
 import { ShareSheet } from "./ShareSheet";
+import { SoundVideo } from "./SoundVideo";
 
 export function OrderProgress({ initial }: { initial: OrderView }) {
   const [order, setOrder] = useState(initial);
@@ -78,7 +79,7 @@ export function OrderProgress({ initial }: { initial: OrderView }) {
             </p>
             {w.status === "SUCCEEDED" && w.videoUrl ? (
               <>
-                <video src={w.videoUrl} autoPlay loop muted playsInline controls className="mx-auto aspect-[9/16] max-h-[55vh] rounded-2xl bg-black" />
+                <SoundVideo src={w.videoUrl} className="aspect-[9/16] max-h-[55vh] rounded-2xl bg-black" />
                 {origin && (
                   <>
                     <ShareSheet
