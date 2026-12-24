@@ -57,7 +57,7 @@ const results = await Promise.allSettled(
 
     const clip = await finishClip(Buffer.from(await (await fetch(video.url)).arrayBuffer()), {
       ffmpeg: "ffmpeg",
-      lettering: path.join(root, "apps/web/assets/new-year-lettering.png"),
+      lettering: path.join(root, "apps/web/public/lettering/gold.png"),
       seconds: SECONDS,
       width: 480,
     });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ContactButton } from "./contact/ContactButton";
 
 const QUESTIONS = [
   {
@@ -58,6 +59,11 @@ export function Faq() {
       {QUESTIONS.map(({ q, a }, i) => (
         <Item key={q} q={q} a={a} id={`faq-${i}`} />
       ))}
+      <p className="pt-5 text-center text-sm text-champagne/60">
+        Any other question?{" "}
+        <ContactButton className="font-semibold text-gold-300 underline underline-offset-4 hover:text-gold-200">Contact us</ContactButton>,
+        we answer fast.
+      </p>
     </section>
   );
 }

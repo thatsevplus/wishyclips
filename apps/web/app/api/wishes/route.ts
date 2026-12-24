@@ -65,7 +65,7 @@ export async function POST(req: Request) {
 
   // Fail early and clearly, before writing anything to the database.
   const missing = ["DATABASE_URL", "REPLICATE_API_TOKEN"].filter((k) => !process.env[k]);
-  if (STORAGE === "none") missing.push("BLOB_READ_WRITE_TOKEN");
+  if (STORAGE === "none") missing.push("BLOB_READ_WRITE_TOKEN or BLOB_STORE_ID");
   if (missing.length) {
     console.error(`[wishes] missing env: ${missing.join(", ")}`);
     const detail = process.env.NODE_ENV !== "production" ? ` Missing in .env.local: ${missing.join(", ")}` : "";

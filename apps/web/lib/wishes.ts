@@ -20,6 +20,7 @@ export function serializeWish(wish: Wish) {
     position: wish.position,
     scene: wish.scene,
     style: wish.style,
+    lettering: wish.lettering,
     fromName: wish.fromName,
     toName: wish.toName,
     message: wish.message,
@@ -120,7 +121,7 @@ export async function applyVideoState(wish: Wish, video: VideoState): Promise<Wi
   if (video.status === "completed") {
     if (!video.url) return failVideo(wish, "Request completed without a video output");
     // The model's copy is temporary, so keep our own for share links.
-    const url = await finishAndStore(video.url, wish.slug);
+    const url = await finishAndStore(video.url, wish.slug, wish.lettering);
     const previous = wish.videoUrl;
     const res = await prisma.wish.updateMany({
       where: { id: wish.id, status: "PROCESSING" },

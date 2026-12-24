@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BUNDLES, formatPrice, type BundleKey } from "@bestwishes/shared";
+import { BUNDLES, formatPrice, toLettering, type BundleKey } from "@bestwishes/shared";
 import { SCENE_DEFS } from "@bestwishes/video/scenes";
 import { STYLES, styleFromLevel } from "@bestwishes/video/styles";
 import type { SceneKey } from "@bestwishes/video/scenes";
 import { downscaleImage } from "@/lib/image";
+import { LetteringPicker } from "./LetteringPicker";
 import { BundlePicker } from "./OrderPanel";
 import { PreviewCard } from "./PreviewCard";
 import { browserTimeZone, newItem, type Item, type WishResponse } from "./types";
@@ -61,7 +62,7 @@ export function Builder({ initialScene }: { initialScene?: SceneKey }) {
         setBundle(saved.bundle in BUNDLES ? saved.bundle : "ONE");
         setConsent(saved.consent);
         if (saved.items.length) {
-          setItems(saved.items.map((s) => ({ ...s, photos: [null, null], photoPreviews: [null, null] })));
+          setItems(saved.items.map((s) => ({ ...s, lettering: toLettering(s.lettering), photos: [null, null], photoPreviews: [null, null] })));
           // Re-sync with the server (drafts may have finished or expired).
           saved.items.forEach((s, i) => {
             if (!s.slug) return;
@@ -118,7 +119,7 @@ export function Builder({ initialScene }: { initialScene?: SceneKey }) {
       if (list.length >= needed) return list;
       const first = list[0]!;
       const extra = Array.from({ length: needed - list.length }, () =>
-        newItem({ fromName: first.fromName, level: first.level }),
+        newItem({ fromName: first.fromName, level: first.level, lettering: first.lettering }),
       );
       return [...list, ...extra];
     });
@@ -194,7 +195,7 @@ export function Builder({ initialScene }: { initialScene?: SceneKey }) {
     await fetch(`/api/wishes/${it.slug}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fromName: it.fromName || undefined, toName: it.toName || null, message: it.message || null }),
+      body: JSON.stringify({ fromName: it.fromName || undefined, toName: it.toName || null, message: it.message || null, lettering: it.lettering }),
     }).catch(() => {});
   }
 
@@ -281,6 +282,10 @@ export function Builder({ initialScene }: { initialScene?: SceneKey }) {
                 <p className="mt-2 text-xs text-champagne/55">🔒 We do not keep or store your pictures.</p>
               </div>
 
+              {item.previewStatus === "READY" && (
+                <LetteringPicker value={item.lettering} scene={item.scene} onChange={(lettering) => update(active, { lettering })} />
+              )}
+
               <BundlePicker value={bundle} onChange={chooseBundle} />
 
               <div className="flex flex-col gap-3">
@@ -318,7 +323,7 @@ export function Builder({ initialScene }: { initialScene?: SceneKey }) {
         {/* Mobile: the big preview only appears once there is something to show. */}
         <div className={`order-1 lg:order-2 ${item.previewStatus === "NONE" ? "hidden lg:block" : ""}`}>
           <div className="mx-auto max-w-[280px] lg:sticky lg:top-6 lg:max-w-none">
-            <PreviewCard status={item.previewStatus} url={item.previewUrl} scene={item.scene} stale={item.stale} />
+            <PreviewCard status={item.previewStatus} url={item.previewUrl} scene={item.scene} stale={item.stale} lettering={item.lettering} />
             {!showEditor && (
               <button
                 type="button"

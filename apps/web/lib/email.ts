@@ -7,7 +7,7 @@ import { APP_URL, wishUrl } from "./env";
 const longDate = (d: Date) => new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(d);
 
 async function sendMail(key: string, to: string, mail: { subject: string; html: string; text: string }, idempotencyKey: string) {
-  const from = process.env.EMAIL_FROM ?? "Wishy Team <onboarding@resend.dev>";
+  const from = process.env.EMAIL_FROM || "Wishy Team <onboarding@resend.dev>";
   const replyTo = process.env.EMAIL_FROM ? (from.match(/<([^>]+)>/)?.[1] ?? from) : undefined;
   const { error } = await new Resend(key).emails.send({ from, to, replyTo, ...mail }, { idempotencyKey });
   if (error) throw new Error(error.message);

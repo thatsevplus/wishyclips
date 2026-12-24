@@ -1,3 +1,4 @@
+import type { LetteringKey } from "@bestwishes/shared";
 import type { SceneKey } from "@bestwishes/video/scenes";
 
 export type PreviewStatus = "NONE" | "PROCESSING" | "READY" | "FAILED";
@@ -10,6 +11,7 @@ export interface Item {
   photoPreviews: [string | null, string | null];
   scene: SceneKey;
   level: number;
+  lettering: LetteringKey;
   fromName: string;
   toName: string;
   message: string;
@@ -53,6 +55,7 @@ export function newItem(partial: Partial<Item> = {}): Item {
     photoPreviews: [null, null],
     scene: "PARIS",
     level: 1,
+    lettering: "GOLD",
     fromName: "",
     toName: "",
     message: "",

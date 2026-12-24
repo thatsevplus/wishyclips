@@ -33,6 +33,9 @@ export default function PrivacyPage() {
           midnight on New Year&apos;s Eve. You can turn them off on your order page.
         </li>
         <li>
+          <strong>Contact letter:</strong> the name, email and message you send us, used only to answer you.
+        </li>
+        <li>
           <strong>Email and payment details</strong>, collected by Stripe at checkout. We receive your email and the
           payment status, never your card number. We use the email to send you the links to your videos.
         </li>

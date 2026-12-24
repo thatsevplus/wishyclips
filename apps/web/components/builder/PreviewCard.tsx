@@ -1,5 +1,6 @@
 "use client";
 
+import { LETTERING_DEFS, toLettering } from "@bestwishes/shared";
 import { SCENE_DEFS, type SceneKey } from "@bestwishes/video/scenes";
 import { sceneBackground } from "./SceneCards";
 import type { PreviewStatus } from "./types";
@@ -9,10 +10,11 @@ interface Props {
   url: string | null;
   scene: SceneKey;
   stale?: boolean;
+  lettering?: string;
 }
 
 /** 9:16 still preview with a PREVIEW watermark (like a video thumbnail). */
-export function PreviewCard({ status, url, scene, stale }: Props) {
+export function PreviewCard({ status, url, scene, stale, lettering }: Props) {
   const def = SCENE_DEFS[scene];
 
   return (
@@ -28,6 +30,17 @@ export function PreviewCard({ status, url, scene, stale }: Props) {
           draggable={false}
           onContextMenu={(e) => e.preventDefault()}
           className={`absolute inset-0 h-full w-full select-none object-cover transition ${status === "PROCESSING" ? "scale-105 blur-md" : ""}`}
+        />
+      )}
+
+      {/* The title as it will sit on the video */}
+      {url && status === "READY" && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={LETTERING_DEFS[toLettering(lettering)].image}
+          alt="Happy New Year title"
+          draggable={false}
+          className="pointer-events-none absolute inset-x-0 top-[3%] w-full select-none"
         />
       )}
 

@@ -95,6 +95,9 @@ model Wish {
   /// Spoken line in the video (≈15 words fit in 5s).
   message             String?
 
+  /// Style of the "Happy New Year" lettering stamped on the video (packages/shared/src/lettering.ts).
+  lettering           String        @default("GOLD")
+
   /// Free still preview (Seedream), also used as the video's first frame.
   previewStatus       PreviewStatus @default(NONE)
   previewPredictionId String?       @unique

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LEGAL } from "@/lib/legal";
+import { ContactButton } from "./contact/ContactButton";
 
 export function Footer() {
   return (
@@ -25,7 +26,7 @@ export function Footer() {
         <nav className="flex gap-5">
           <Link href="/terms" className="hover:text-champagne">Terms (CGU)</Link>
           <Link href="/privacy" className="hover:text-champagne">Privacy policy</Link>
-          <a href={`mailto:${LEGAL.email}`} className="hover:text-champagne">Contact</a>
+          <ContactButton className="hover:text-champagne">Contact</ContactButton>
         </nav>
       </div>
     </footer>

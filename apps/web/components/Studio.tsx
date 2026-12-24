@@ -58,8 +58,8 @@ export function Studio() {
         <div className={leaving ? "animate-fade-out" : ""}>
           <div className="mb-5 flex items-end justify-between gap-4">
             <div>
-              <h2 className="font-display text-2xl font-bold sm:text-3xl">Pick your midnight</h2>
-              <p className="mt-1 text-sm text-champagne/60">5 scenes, all with fireworks. Tap one to start.</p>
+              <h2 className="font-display text-2xl font-bold sm:text-3xl">Pick your midnight moment.</h2>
+              <p className="mt-1 text-sm text-champagne/60">Between 5 famous scenes.</p>
             </div>
           </div>
           <SwipeRow className="-mx-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-5">

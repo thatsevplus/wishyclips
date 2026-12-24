@@ -5,11 +5,11 @@ import { del, put } from "@vercel/blob";
 
 /**
  * Where previews and videos live:
- *  - BLOB_READ_WRITE_TOKEN set → Vercel Blob (production)
+ *  - BLOB_READ_WRITE_TOKEN or BLOB_STORE_ID set → Vercel Blob (production)
  *  - no token, not production  → disk, in apps/web/.local-storage
  * Face photos are never stored.
  */
-export const STORAGE: "blob" | "local" | "none" = process.env.BLOB_READ_WRITE_TOKEN
+export const STORAGE: "blob" | "local" | "none" = process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID
   ? "blob"
   : process.env.NODE_ENV !== "production"
     ? "local"
@@ -55,7 +55,7 @@ export async function saveFile(data: Buffer, type: string, folder: "previews" | 
     await writeFile(file, data);
     return `${LOCAL_URL_PREFIX}${key}`;
   }
-  throw new Error("No storage configured (BLOB_READ_WRITE_TOKEN)");
+  throw new Error("No storage configured (connect a Vercel Blob store)");
 }
 
 /** What to hand to Replicate: public URLs as-is, local files as their contents. */

@@ -27,7 +27,7 @@ const nextConfig: NextConfig = {
   // The video finisher needs the ffmpeg binary and the lettering image at runtime.
   serverExternalPackages: ["ffmpeg-static"],
   outputFileTracingIncludes: {
-    "/api/**": ["./assets/**", "../../node_modules/.pnpm/ffmpeg-static@*/node_modules/ffmpeg-static/ffmpeg*"],
+    "/api/**": ["./public/lettering/**", "../../node_modules/.pnpm/ffmpeg-static@*/node_modules/ffmpeg-static/ffmpeg*"],
   },
 };
 
