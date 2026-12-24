@@ -68,7 +68,7 @@ export function PreviewCard({ status, url, scene, stale, lettering }: Props) {
       {status === "PROCESSING" && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-night-950/40 text-center">
           <div className="h-14 w-14 animate-spin rounded-full border-4 border-gold-400/25 border-t-gold-400" />
-          <p className="px-6 font-display text-lg text-champagne">Painting your scene…</p>
+          <p className="px-6 font-display text-lg text-champagne">Crafting your moment…</p>
           <p className="text-xs text-champagne/60">Usually 15–40 seconds</p>
         </div>
       )}

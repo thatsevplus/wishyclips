@@ -39,3 +39,24 @@ export async function finishClip(
     await rm(dir, { recursive: true, force: true });
   }
 }
+
+/** A small silent looping GIF of the clip, for chats where only GIFs play by themselves. */
+export async function toGif(clip: Buffer, ffmpeg: string): Promise<Buffer> {
+  const dir = await mkdtemp(path.join(tmpdir(), "gif-"));
+  try {
+    const input = path.join(dir, "in.mp4");
+    const output = path.join(dir, "out.gif");
+    await writeFile(input, clip);
+    await run(ffmpeg, [
+      "-y", "-loglevel", "error",
+      "-i", input,
+      "-filter_complex",
+      "fps=10,scale=300:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=4",
+      "-loop", "0",
+      output,
+    ]);
+    return await readFile(output);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}

@@ -9,6 +9,7 @@ import { downscaleImage } from "@/lib/image";
 import { LetteringPicker } from "./LetteringPicker";
 import { BundlePicker } from "./OrderPanel";
 import { PreviewCard } from "./PreviewCard";
+import { Reassurance } from "./Reassurance";
 import { browserTimeZone, newItem, type Item, type WishResponse } from "./types";
 import { WishEditor } from "./WishEditor";
 
@@ -293,7 +294,7 @@ export function Builder({ initialScene }: { initialScene?: SceneKey }) {
                   {paying
                     ? "Opening secure checkout…"
                     : allReady
-                      ? `Pay ${formatPrice(total)} & make my ${count > 1 ? `${count} videos` : "video"}`
+                      ? `Bring my ${count > 1 ? `${count} wishes` : "wish"} to life · ${formatPrice(total)}`
                       : `Personalize all ${count} videos to continue`}
                 </button>
                 <p className="text-center text-xs text-champagne/50">
@@ -301,8 +302,9 @@ export function Builder({ initialScene }: { initialScene?: SceneKey }) {
                   <a href="/terms" target="_blank" className="underline hover:text-champagne">
                     Terms
                   </a>
-                  . Videos are available for 30 days to send or download.
+                  .
                 </p>
+                <Reassurance />
               </div>
 
               <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 px-4 py-3 text-sm">

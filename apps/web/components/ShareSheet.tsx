@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MAX_MESSAGE_CHARS, shareText, whatsappUrl } from "@bestwishes/shared";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 
@@ -15,8 +15,8 @@ interface Props {
 }
 
 /**
- * What you can do with a finished video: send it on WhatsApp, download it or copy
- * its link. "Other apps" opens the phone's share sheet.
+ * What you can do with a finished video: send the file or a GIF so it plays in the
+ * chat, send its link, download or copy it. "Other apps" shares the link.
  */
 export function ShareSheet({ url, videoUrl, fromName, toName, initialMessage, onSaveMessage }: Props) {
   const [message, setMessage] = useState(initialMessage ?? "");
@@ -25,20 +25,58 @@ export function ShareSheet({ url, videoUrl, fromName, toName, initialMessage, on
   const full = shareText({ message, fromName, toName, url });
   const text = full.slice(0, -url.length).trim();
 
+  // Ready ahead of the tap: phones only open the share sheet straight after one.
+  const [video, setVideo] = useState<File | null>(null);
+  const [gif, setGif] = useState<File | "making" | "failed" | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    setVideo(null);
+    setGif(null);
+    fetch(videoUrl)
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
+      .then((blob) => {
+        const file = new File([blob], "happy-new-year.mp4", { type: "video/mp4" });
+        if (!cancelled && navigator.canShare?.({ files: [file] })) setVideo(file);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [videoUrl]);
+
+  /** Sends the file itself, so it plays inside the chat. */
+  async function send(file: File) {
+    try {
+      await navigator.share({ files: [file], text: full });
+    } catch {
+      /* user cancelled */
+    }
+  }
+
+  async function makeGif() {
+    setGif("making");
+    try {
+      const slug = url.split("/").pop();
+      const res = await fetch(`/api/wishes/${slug}/gif?v=${encodeURIComponent(videoUrl.split("/").pop()!)}`);
+      if (!res.ok) throw new Error(String(res.status));
+      setGif(new File([await res.blob()], "happy-new-year.gif", { type: "image/gif" }));
+    } catch {
+      setGif("failed");
+    }
+  }
+
+  function saveGif(file: File) {
+    if (navigator.canShare?.({ files: [file] })) return void send(file);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(file);
+    a.download = file.name;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
   async function otherApps() {
     if (!navigator.share) return copy();
     try {
-      // Prefer sending the video itself so it plays inline in the chat.
-      try {
-        const blob = await fetch(videoUrl).then((r) => r.blob());
-        const file = new File([blob], "happy-new-year.mp4", { type: "video/mp4" });
-        if (navigator.canShare?.({ files: [file] })) {
-          await navigator.share({ files: [file], text: full });
-          return;
-        }
-      } catch (err) {
-        if ((err as Error).name === "AbortError") return;
-      }
       await navigator.share({ title: "Happy New Year! 🎆", text, url });
     } catch {
       /* user cancelled */
@@ -63,6 +101,11 @@ export function ShareSheet({ url, videoUrl, fromName, toName, initialMessage, on
         aria-label="Message sent with the video"
         className="glass resize-none rounded-xl px-4 py-3 text-left text-base text-champagne placeholder:text-champagne/40 focus:border-gold-400/70 focus:outline-none"
       />
+      {video && (
+        <button type="button" onClick={() => send(video)} className="btn btn-primary w-full">
+          ▶ Send the video
+        </button>
+      )}
       <a
         href={whatsappUrl(full)}
         target="_blank"
@@ -70,7 +113,7 @@ export function ShareSheet({ url, videoUrl, fromName, toName, initialMessage, on
         className="btn w-full bg-[#25D366] text-night-950 hover:bg-[#34e374]"
       >
         <WhatsAppIcon className="h-5 w-5" />
-        Send on WhatsApp
+        {video ? "Send the link on WhatsApp" : "Send on WhatsApp"}
       </a>
       <div className="grid grid-cols-2 gap-2">
         <a href={videoUrl} download="happy-new-year.mp4" className="btn btn-ghost whitespace-nowrap px-2 text-sm">
@@ -80,6 +123,15 @@ export function ShareSheet({ url, videoUrl, fromName, toName, initialMessage, on
           {copied ? "Copied ✓" : "🔗 Copy link"}
         </button>
       </div>
+      {gif instanceof File ? (
+        <button type="button" onClick={() => saveGif(gif)} className="btn btn-primary w-full">
+          Send or save the GIF
+        </button>
+      ) : (
+        <button type="button" onClick={makeGif} disabled={gif === "making"} className="btn btn-ghost w-full">
+          {gif === "making" ? "Making your GIF…" : gif === "failed" ? "GIF failed, try again" : "Make a GIF (no sound)"}
+        </button>
+      )}
       <button type="button" onClick={otherApps} className="mt-1 text-xs text-champagne/50 underline hover:text-champagne">
         Other apps
       </button>

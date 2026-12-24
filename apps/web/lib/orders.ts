@@ -21,7 +21,8 @@ export function cartMetadata(cart: PaidCart): Record<string, string> {
 
 /** Reads and checks the paid cart from a Stripe session. Returns null if anything is off. */
 export function paidCartFromSession(session: Stripe.Checkout.Session): PaidCart | null {
-  if (session.payment_status !== "paid") return null;
+  // "no_payment_required": a 100% coupon.
+  if (session.payment_status !== "paid" && session.payment_status !== "no_payment_required") return null;
   const m = session.metadata ?? {};
   const bundle = m.bundle as BundleKey;
   if (!m.orderId || !BUNDLE_KEYS.includes(bundle)) return null;
