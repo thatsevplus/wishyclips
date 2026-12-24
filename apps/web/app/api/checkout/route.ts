@@ -56,7 +56,7 @@ export async function POST(req: Request) {
     ...selected.map((s) => prisma.wish.update({ where: { id: s.wish!.id }, data: { position: s.position } })),
     prisma.order.update({
       where: { id: orderId },
-      data: { bundle, amountCents, status: "CHECKOUT", timezone, midnightAt: newYearMidnight(timezone) },
+      data: { bundle, amountCents, status: "CHECKOUT", timezone, midnightAt: newYearMidnight(timezone), remindersOff: true },
     }),
   ]);
 
@@ -81,7 +81,7 @@ export async function POST(req: Request) {
         price_data: {
           currency: "usd",
           unit_amount: def.priceCents,
-          product_data: { name: `wishyclips — ${def.label}`, description: "5-second New Year video wishes" },
+          product_data: { name: `wishyclips — ${def.label}`, description: "New Year video wishes" },
         },
       },
     ],

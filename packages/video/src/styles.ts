@@ -14,6 +14,8 @@ export interface StyleDefinition {
   look: string;
   /** Video: what happens during the 5 seconds. */
   motion: string;
+  /** Extra sound on top of the fireworks. */
+  sound?: string;
 }
 
 export const STYLES: Record<WishStyleKey, StyleDefinition> = {
@@ -23,17 +25,18 @@ export const STYLES: Record<WishStyleKey, StyleDefinition> = {
     label: "Unhinged",
     emoji: "🤪",
     tagline: "Pure chaos, zero dignity",
-    look: "wearing oversized glittery party hats and giant novelty New Year glasses, wildly exaggerated goofy faces, cheeks puffed, holding a shaking champagne bottle",
-    motion: "the champagne bottle pops and sprays them both, they burst into wild silent laughter and do a ridiculous synchronized shoulder shimmy, confetti cannons fire behind them, cartoonish energy",
+    look: "wearing oversized glittery party hats and giant novelty New Year glasses, laughing their heads off, hair a mess, covered in confetti, holding a shaking champagne bottle",
+    motion: "the champagne bottle explodes and soaks them both, they lose it completely with wild silent laughter, jumping and flailing in a ridiculous dance, party hats flying off, confetti cannons blasting from all sides, total cartoonish chaos",
   },
   GOOFY: {
     key: "GOOFY",
     level: 2,
     label: "Goofy",
     emoji: "😄",
-    tagline: "Silly, sweet and a bit dorky",
-    look: "wearing shiny party hats and colorful streamers, big silly grins, blowing party horns",
-    motion: "one gets a streamer stuck on their face, they both crack up and clink glasses, playful handheld camera",
+    tagline: "Light, playful, a bit dorky",
+    look: "neatly dressed, each wearing one small paper party hat, relaxed natural smiles, each holding a colorful paper party horn blowout in one hand near their mouth",
+    motion: "they both blow their party horns so the paper tubes unroll and curl back, lower them, share a soft chuckle and blow once more; calm, small movements, steady camera",
+    sound: "two paper party horns tooting clearly each time they are blown",
   },
   WARM: {
     key: "WARM",

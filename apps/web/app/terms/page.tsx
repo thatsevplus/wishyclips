@@ -19,7 +19,7 @@ export default function TermsPage() {
 
       <h2>2. The Service</h2>
       <p>
-        {LEGAL.brand} lets you create short (5-second) AI-generated New Year video greetings from two face photos, a
+        {LEGAL.brand} lets you create short AI-generated New Year video greetings from two face photos, a
         scene and a style you choose. Preview images are generated with Seedream (ByteDance) through Replicate, and
         videos with Muse Video (Meta) through Higgsfield. You share them yourself, by link or download.
       </p>
@@ -78,7 +78,7 @@ export default function TermsPage() {
       <h2>6. Sending at midnight</h2>
       <p>
         You send your wishes yourself, from your own WhatsApp or any other app. We can email you a reminder 2 hours and
-        10 minutes before midnight in your timezone, which you can turn off on your order page. Reminders are a
+        10 minutes before midnight in your timezone, if you switch that on from your order page. Reminders are a
         convenience: email can be delayed, so we do not guarantee when they arrive. Scheduling inside WhatsApp is a
         WhatsApp feature that we do not control.
       </p>

@@ -154,3 +154,21 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .highlight { animation: none; }
 }
+
+/* ─── Champagne loader ────────────────────────────────────────────────── */
+.champagne-liquid { animation: champagne-fill 4s ease-in-out infinite; }
+.champagne-bubble { opacity: 0; animation: champagne-bubble 2.4s ease-in infinite; }
+
+@keyframes champagne-fill {
+  0% { transform: translateY(52px); }
+  75%, 100% { transform: translateY(12px); }
+}
+@keyframes champagne-bubble {
+  0% { transform: translateY(0); opacity: 0; }
+  25% { opacity: 0.9; }
+  100% { transform: translateY(-30px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .champagne-liquid { animation: none; transform: translateY(22px); }
+  .champagne-bubble { animation: none; }
+}

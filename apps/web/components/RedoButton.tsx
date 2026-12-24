@@ -24,8 +24,13 @@ export function RedoButton({ orderId, slug, onStarted }: { orderId: string; slug
 
   return (
     <div className="flex flex-col gap-2">
-      <button type="button" onClick={redo} disabled={busy} className="btn btn-ghost w-full">
-        {busy ? "Starting your redo…" : "↻ Not happy? Free redo"}
+      <button
+        type="button"
+        onClick={redo}
+        disabled={busy}
+        className="self-center text-xs text-champagne/55 underline-offset-4 hover:text-gold-300 hover:underline disabled:opacity-60"
+      >
+        {busy ? "Starting your redo…" : "↻ Free redo"}
       </button>
       {error && <p className="text-center text-xs text-rose-100">{error}</p>}
     </div>

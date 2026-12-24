@@ -30,7 +30,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Your timezone</strong>, read from your browser at checkout, to email you reminders before your
-          midnight on New Year&apos;s Eve. You can turn them off on your order page.
+          midnight on New Year&apos;s Eve, only if you switch them on from your order page.
         </li>
         <li>
           <strong>Contact letter:</strong> the name, email and message you send us, used only to answer you.

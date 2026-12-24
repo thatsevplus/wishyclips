@@ -4,15 +4,13 @@ import confetti from "canvas-confetti";
 import { useEffect, useRef, useState } from "react";
 import type { OrderView } from "@/lib/orders";
 import { CART_STORAGE_KEY } from "./builder/Builder";
+import { ChampagneLoader } from "./ChampagneLoader";
 import { MidnightGuide } from "./MidnightGuide";
 import { RedoButton } from "./RedoButton";
 import { ShareSheet } from "./ShareSheet";
 
-const LINES = ["Popping the champagne…", "Teaching your faces to dance…", "Lighting the fireworks…", "Almost midnight…"];
-
 export function OrderProgress({ initial }: { initial: OrderView }) {
   const [order, setOrder] = useState(initial);
-  const [line, setLine] = useState(0);
   // Known only in the browser. Share buttons and the add-on render once it is set,
   // so links and timezones never differ from what the server rendered.
   const [origin, setOrigin] = useState("");
@@ -43,11 +41,7 @@ export function OrderProgress({ initial }: { initial: OrderView }) {
   useEffect(() => {
     if (!working && order.status === "PAID") return;
     const id = setInterval(reload, 4000);
-    const l = setInterval(() => setLine((i) => (i + 1) % LINES.length), 2500);
-    return () => {
-      clearInterval(id);
-      clearInterval(l);
-    };
+    return () => clearInterval(id);
   }, [working, order.id, order.status]);
 
   useEffect(() => {
@@ -70,11 +64,9 @@ export function OrderProgress({ initial }: { initial: OrderView }) {
     <>
       <div className="text-center">
         <h1 className="font-display text-4xl font-bold text-gold-300">
-          {done ? "Your wishes are ready 🎉" : "Making your videos…"}
+          {done ? "Your wishes are ready 🎉" : `Bringing your ${order.wishes.length > 1 ? "moments" : "moment"} to life…`}
         </h1>
-        <p className="mt-2 text-champagne/70">
-          {done ? "Send them now, or at midnight from your own WhatsApp. Links work for 30 days, so download any you want to keep." : `${LINES[line]} Each 5-second video takes 1–3 minutes.`}
-        </p>
+        {done && <p className="mt-2 text-champagne/70">Links work for 30 days. You can download, copy or schedule your wish through WhatsApp.</p>}
       </div>
 
       <div className={`grid w-full grid-cols-1 gap-6 ${order.wishes.length > 1 ? "md:grid-cols-2" : "max-w-md"}`}>
@@ -110,8 +102,8 @@ export function OrderProgress({ initial }: { initial: OrderView }) {
                   <img src={w.previewUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-60 blur-sm" />
                 )}
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-                  <div className="h-12 w-12 animate-spin rounded-full border-4 border-gold-400/25 border-t-gold-400" />
-                  <p className="text-sm text-champagne">Animating…</p>
+                  <ChampagneLoader />
+                  <p className="text-sm text-champagne">Creating your video…</p>
                 </div>
               </div>
             )}

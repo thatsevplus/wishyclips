@@ -1,6 +1,9 @@
 import { SCENE_DEFS, type SceneKey } from "./scenes";
 import { STYLES, type WishStyleKey } from "./styles";
 
+const NATURAL_FACES =
+  "Faces stay natural and lifelike: any smile is relaxed and genuine, with normal teeth and eyes, never stretched, frozen or distorted.";
+
 /** Seedream: still preview built from the two face photos. */
 export function buildPreviewPrompt(input: { scene: SceneKey; style: WishStyleKey }): string {
   const scene = SCENE_DEFS[input.scene];
@@ -11,6 +14,7 @@ export function buildPreviewPrompt(input: { scene: SceneKey; style: WishStyleKey
     "preserve their exact faces, identity, skin tone, age and hair.",
     `They are ${scene.setting}.`,
     `They are ${style.look}.`,
+    NATURAL_FACES,
     "Cinematic lighting, sharp focus on faces, rich gold and midnight-blue color grade, no text, no watermark.",
   ].join(" ");
 }
@@ -25,11 +29,14 @@ export function buildVideoPrompt(input: { scene: SceneKey; style: WishStyleKey }
   const style = STYLES[input.style];
   return [
     "A New Year's Eve video starting exactly from @Image1. Keep both people's faces identical to the image for the whole clip.",
+    "Identity is the priority over any action: same face shape, eyes, nose, mouth, skin, age, hair, facial hair and glasses in every frame, with no morphing, beautifying or swapping.",
+    "Faces stay turned towards the camera and are never covered by hands, props, confetti or champagne spray.",
     "Camera: a steady medium close-up as in the image. Both faces stay large in frame the whole time: never zoom out, pull back or cut.",
     "Objects they hold stay in their hands and keep their shape.",
     `Setting: ${scene.setting}, fireworks bursting continuously in the sky.`,
     `Action: ${style.motion}.`,
-    "Audio: only fireworks booming and crackling, with festive party ambience.",
+    NATURAL_FACES,
+    `Audio: fireworks booming and crackling${style.sound ? `, ${style.sound}` : ""}, with festive party ambience.`,
     "Absolutely no voices: nobody speaks, sings or shouts, mouths do not form words, no narration.",
     "No added text, lettering or subtitles.",
   ].join(" ");

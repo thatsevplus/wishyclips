@@ -6,7 +6,7 @@ import { ContactButton } from "./contact/ContactButton";
 const QUESTIONS = [
   {
     q: "How does it work?",
-    a: "Pick a scene and a vibe, add your two pictures and check the free preview. Once you pay, we animate it into a 5-second New Year video with fireworks. We do not keep or store your pictures.",
+    a: "Pick a scene and a vibe, add your two pictures and check the free preview. Once you pay, we animate it into a New Year video with fireworks. We do not keep or store your pictures.",
   },
   {
     q: "How do they get it?",

@@ -1,13 +1,13 @@
 // The "Happy New Year <year>" styles stamped on the video.
 // Pictures: apps/web/public/lettering/<image>.png, drawn by packages/video/scripts/generate-lettering.ts.
 
-export const LETTERINGS = ["GOLD", "DECO", "SPARKLER", "CONFETTI"] as const;
+export const LETTERINGS = ["GOLD", "LUXE", "RETRO", "CONFETTI"] as const;
 export type LetteringKey = (typeof LETTERINGS)[number];
 
 export const LETTERING_DEFS: Record<LetteringKey, { label: string; image: string }> = {
   GOLD: { label: "Golden script", image: "/lettering/gold.png" },
-  DECO: { label: "Midnight deco", image: "/lettering/deco.png" },
-  SPARKLER: { label: "Sparkler", image: "/lettering/sparkler.png" },
+  LUXE: { label: "Gold luxe", image: "/lettering/luxe.png" },
+  RETRO: { label: "Retro disco", image: "/lettering/retro.png" },
   CONFETTI: { label: "Confetti pop", image: "/lettering/confetti.png" },
 };
 

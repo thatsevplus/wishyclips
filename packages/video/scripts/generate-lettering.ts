@@ -19,25 +19,39 @@ const styles: Record<string, string> = {
   gold:
     `<defs>${gradient("#fff3c4", "#eab238")}</defs>` +
     lines(`font-family="'Segoe Script','Brush Script MT',cursive" font-weight="bold" fill="url(#g)" stroke="#2a1600" stroke-width="7"`, [74, 92]),
-  // Art deco: spaced capitals over a large year flanked by thin rules.
-  deco:
-    `<defs>${gradient("#fff6dc", "#c99a3c")}</defs>` +
-    `<g stroke="#e8c67a" stroke-width="3"><path d="M60 196H198M522 196H660M90 214H198M522 214H630"/></g>` +
-    `<g fill="#e8c67a"><path d="M206 205l9-9 9 9-9 9zM496 205l9-9 9 9-9 9z"/></g>` +
-    `<g font-family="'Palatino Linotype',Palatino,Georgia,serif" text-anchor="middle" paint-order="stroke" stroke="#0b0e24" stroke-linejoin="round">
-      <text x="366" y="112" font-size="44" letter-spacing="12" font-weight="bold" fill="url(#g)" stroke-width="8">HAPPY NEW YEAR</text>
-      <text x="363" y="240" font-size="104" letter-spacing="6" fill="url(#g)" stroke-width="9">${year}</text>
-    </g>`,
-  // Flowing white script with a warm glow and sparkler stars.
-  sparkler:
-    `<defs><filter id="glow" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="8"/></filter></defs>` +
-    `<g filter="url(#glow)">${lines(`font-family="Gabriola,'Segoe Script',cursive" fill="#ffb52e" stroke="#ffb52e" stroke-width="12"`, [112, 128])}</g>` +
-    lines(`font-family="Gabriola,'Segoe Script',cursive" fill="#fffdf5" stroke="#7a4a00" stroke-width="3"`, [112, 128]) +
-    `<g fill="#ffe9a8">${[
-      [78, 62, 1.5], [648, 78, 1.9], [206, 218, 1.1], [520, 232, 1.4], [120, 160, 0.8], [604, 184, 0.9], [360, 28, 0.8],
-    ]
-      .map(([x, y, s]) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0-16C2-4 4-2 16 0C4 2 2 4 0 16C-2 4-4 2-16 0C-4-2-2-4 0-16z"/>`)
-      .join("")}</g>`,
+  // Upright serif capitals in polished gold, with a deep bronze edge.
+  luxe: (() => {
+    const text = (d: number, attrs: string) =>
+      `<g transform="translate(0 ${d})" font-family="Cambria,Georgia,'Times New Roman',serif" font-weight="bold" text-anchor="middle" paint-order="stroke" stroke-linejoin="round" ${attrs}>
+        <text x="360" y="108" font-size="60" letter-spacing="3">HAPPY NEW YEAR</text>
+        <text x="360" y="246" font-size="140" letter-spacing="4">${year}</text>
+      </g>`;
+    return (
+      // userSpaceOnUse: one set of metal bands per line of text.
+      `<defs><linearGradient id="metal" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="246">
+        <stop offset="0" stop-color="#fffbe8"/><stop offset="0.14" stop-color="#f2c96a"/><stop offset="0.24" stop-color="#b9842a"/>
+        <stop offset="0.3" stop-color="#fff6d5"/><stop offset="0.52" stop-color="#fffbe8"/><stop offset="0.74" stop-color="#efc25a"/>
+        <stop offset="0.86" stop-color="#b9842a"/><stop offset="1" stop-color="#f7d98a"/></linearGradient></defs>` +
+      text(9, `fill="#1a0f02" stroke="#1a0f02" stroke-width="10" opacity="0.75"`) +
+      [6, 4, 2].map((d) => text(d, `fill="#7a4f12" stroke="#7a4f12" stroke-width="2"`)).join("") +
+      text(0, `fill="url(#metal)" stroke="#5a3808" stroke-width="3"`)
+    );
+  })(),
+  // Seventies letters: cream faces over a stepped coral and teal extrusion.
+  retro: (() => {
+    const text = (dx: number, dy: number, attrs: string) =>
+      `<g transform="translate(${dx} ${dy})" font-family="'Segoe UI Black','Arial Black',sans-serif" font-weight="900" font-style="italic" text-anchor="middle" paint-order="stroke" stroke-linejoin="round" ${attrs}>
+        <text x="356" y="112" font-size="62">HAPPY NEW YEAR</text>
+        <text x="356" y="240" font-size="128">${year}</text>
+      </g>`;
+    const layers = [
+      text(14, 14, `fill="#12324a" stroke="#12324a" stroke-width="10"`),
+      ...[12, 10, 8].map((d) => text(d, d, `fill="#1fb5ad"`)),
+      ...[6, 4, 2].map((d) => text(d, d, `fill="#ff6a4d"`)),
+      text(0, 0, `fill="#fff1cf" stroke="#12324a" stroke-width="3"`),
+    ];
+    return layers.join("");
+  })(),
   // Rounded heavy letters, coloured one word at a time, with confetti around.
   confetti:
     `<g>${[

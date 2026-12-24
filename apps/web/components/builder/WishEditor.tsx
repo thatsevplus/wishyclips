@@ -107,7 +107,7 @@ export function WishEditor(props: Props) {
           disabled={busy || !hasPhotos}
           className="btn btn-primary w-full"
         >
-          {busy ? "Sending to the elves…" : isUpdate ? `Update preview · ${item.attemptsLeft} left` : "See my free preview"}
+          {busy ? "Creating your preview…" : isUpdate ? `Update preview · ${item.attemptsLeft} left` : "See my free preview"}
         </button>
         {props.onCancel && (
           <button type="button" onClick={props.onCancel} className="text-sm text-champagne/50 hover:text-champagne">

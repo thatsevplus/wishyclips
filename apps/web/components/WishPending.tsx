@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { ChampagneLoader } from "./ChampagneLoader";
 
 /** Shown on the share page if someone opens the link before the video is ready. */
 export function WishPending({ slug }: { slug: string }) {
@@ -19,8 +20,8 @@ export function WishPending({ slug }: { slug: string }) {
 
   return (
     <div className="glass flex flex-col items-center gap-4 rounded-3xl p-10">
-      <div className="h-14 w-14 animate-spin rounded-full border-4 border-gold-400/20 border-t-gold-400" />
-      <p className="text-champagne/70">Your video is still popping out of the oven… 🍾</p>
+      <ChampagneLoader />
+      <p className="text-champagne/70">Your video is being made…</p>
     </div>
   );
 }

@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/w/[slug]">): Prom
   const wish = await getWish(slug);
   if (!wish) return {};
   const title = headline(wish.fromName, wish.toName);
-  const description = "Tap to watch your 5-second New Year video — made with wishyclips";
+  const description = "Tap to watch your New Year video — made with wishyclips";
   return {
     title,
     description,

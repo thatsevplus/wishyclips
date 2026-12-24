@@ -3,15 +3,9 @@
 import { useEffect, useState } from "react";
 import { newYearMidnight } from "@bestwishes/shared";
 import type { OrderView } from "@/lib/orders";
+import { SwipeToggle } from "./SwipeToggle";
+import { TimeZonePicker } from "./TimeZonePicker";
 import { WhatsAppIcon } from "./icons/WhatsAppIcon";
-
-const zones = (() => {
-  try {
-    return Intl.supportedValuesOf("timeZone");
-  } catch {
-    return ["UTC"];
-  }
-})();
 
 const STEPS = [
   "Tap Send on WhatsApp under your video and choose who it's for.",
@@ -67,35 +61,29 @@ export function MidnightGuide({ orderId, reminders }: { orderId: string; reminde
         WhatsApp is still rolling out scheduling. If you don&apos;t see it, use our reminders.
       </p>
 
-      <label className="mt-4 flex items-start gap-2.5 text-sm">
-        <input
-          type="checkbox"
-          checked={enabled}
-          onChange={(e) => {
-            setEnabled(e.target.checked);
-            void save({ reminders: e.target.checked });
+      <p className="mt-4 text-sm text-champagne/75">
+        Get an email on December 31 at {time(120)} and {time(10)}, with the link and a WhatsApp button.
+      </p>
+      <div className="mt-3">
+        <SwipeToggle
+          on={enabled}
+          label="Swipe to remind me"
+          onLabel="Reminders on"
+          onChange={(on) => {
+            setEnabled(on);
+            void save({ reminders: on });
           }}
-          className="mt-0.5 h-4 w-4 accent-gold-400"
         />
-        <span>
-          Email me on December 31 at {time(120)} and {time(10)}, with the link and a WhatsApp button.
-        </span>
-      </label>
-      <select
-        value={timezone}
-        onChange={(e) => {
-          setTimezone(e.target.value);
-          void save({ timezone: e.target.value });
-        }}
-        aria-label="Your timezone"
-        className="glass mt-3 w-full rounded-xl bg-night-900 px-3 py-2.5 text-sm text-champagne focus:border-gold-400/70 focus:outline-none"
-      >
-        {(zones.includes(timezone) ? zones : [timezone, ...zones]).map((tz) => (
-          <option key={tz} value={tz}>
-            {tz.replace(/_/g, " ")}
-          </option>
-        ))}
-      </select>
+      </div>
+      <div className="mt-3">
+        <TimeZonePicker
+          value={timezone}
+          onChange={(tz) => {
+            setTimezone(tz);
+            void save({ timezone: tz });
+          }}
+        />
+      </div>
     </section>
   );
 }
