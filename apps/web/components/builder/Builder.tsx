@@ -6,6 +6,7 @@ import { SCENE_DEFS } from "@bestwishes/video/scenes";
 import { STYLES, styleFromLevel } from "@bestwishes/video/styles";
 import type { SceneKey } from "@bestwishes/video/scenes";
 import { downscaleImage } from "@/lib/image";
+import { DotPulse } from "@/components/DotPulse";
 import { LetteringPicker } from "./LetteringPicker";
 import { BundlePicker } from "./OrderPanel";
 import { PreviewCard } from "./PreviewCard";
@@ -97,6 +98,7 @@ export function Builder({ initialScene }: { initialScene?: SceneKey }) {
   }, [hydrated, orderId, bundle, consent, items]);
 
   // ─── Poll previews that are being generated ────────────────────────────
+  const previewing = items.some((i) => i.previewStatus === "PROCESSING");
   const processingSlugs = items.filter((i) => i.previewStatus === "PROCESSING" && i.slug).map((i) => i.slug!).join(",");
   useEffect(() => {
     if (!processingSlugs) return;
@@ -289,12 +291,14 @@ export function Builder({ initialScene }: { initialScene?: SceneKey }) {
               <BundlePicker value={bundle} onChange={chooseBundle} />
 
               <div className="flex flex-col gap-3">
-                <button onClick={checkout} disabled={paying} className="btn btn-primary w-full">
-                  {paying
+                <button onClick={checkout} disabled={paying || previewing} aria-busy={previewing} style={previewing ? { opacity: 1 } : undefined} className="btn btn-primary w-full">
+                  {previewing ? (
+                    <DotPulse label="Creating your preview" />
+                  ) : paying
                     ? "Opening secure checkout…"
                     : allReady
                       ? `Bring my ${count > 1 ? `${count} wishes` : "wish"} to life · ${formatPrice(total)}`
-                      : `Personalize all ${count} videos to continue`}
+                      : `Personalize ${count > 1 ? `all ${count} videos` : "your video"} to continue`}
                 </button>
                 <p className="text-center text-xs text-champagne/50">
                   By paying you accept our{" "}
