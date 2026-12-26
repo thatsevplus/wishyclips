@@ -20,8 +20,8 @@ export default function TermsPage() {
       <h2>2. The Service</h2>
       <p>
         {LEGAL.brand} lets you create short AI-generated New Year video greetings from two face photos, a
-        scene and a style you choose. Preview images are generated with Seedream (ByteDance) through Higgsfield, and
-        videos with Kling (Kuaishou) through Higgsfield. You share them yourself, by link or download.
+        scene and a style you choose. Preview images are generated with Muse Image (Meta) through Higgsfield, and
+        videos with Muse Video (Meta) through Higgsfield. You share them yourself, by link or download.
       </p>
 
       <h2>3. Free preview, then payment</h2>

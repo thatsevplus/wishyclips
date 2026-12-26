@@ -42,7 +42,7 @@ export function serializeWish(wish: Wish) {
 
 export type WishDTO = ReturnType<typeof serializeWish>;
 
-// ─── Preview (Seedream still) ──────────────────────────────────────────────
+// ─── Preview (Muse still) ──────────────────────────────────────────────
 
 export async function applyPreviewState(wish: Wish, requestId: string, state: RequestState): Promise<Wish> {
   // Ignore results from an older preview attempt.
@@ -71,7 +71,7 @@ async function failPreview(wish: Wish, error: string) {
   return prisma.wish.update({ where: { id: wish.id }, data: { previewStatus: "FAILED", error: error.slice(0, 1000) } });
 }
 
-// ─── Video (Kling) ──────────────────────────────────────────────────────
+// ─── Video (Muse) ──────────────────────────────────────────────────────
 
 /** Called once an order is paid. Animates the approved preview still. */
 export async function startVideo(wish: Wish): Promise<Wish> {

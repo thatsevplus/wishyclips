@@ -69,8 +69,7 @@ export default function PrivacyPage() {
       <h2>4. Who processes it for us</h2>
       <ul>
         <li><strong>Higgsfield</strong> (USA): receives your photos to create your free preview, and your approved preview to create the video.</li>
-        <li><strong>ByteDance</strong>: its Seedream model, run through Higgsfield, generates the preview.</li>
-        <li><strong>Kuaishou</strong> (China): its Kling video model, run through Higgsfield, generates that video.</li>
+        <li><strong>Meta</strong> (USA): its Muse models, run through Higgsfield, generate the preview and the video.</li>
         <li><strong>Vercel</strong> (USA/EU): hosting and file storage (previews and videos).</li>
         <li><strong>Neon</strong> (USA): database.</li>
         <li><strong>Stripe</strong> (USA/EU): payments.</li>

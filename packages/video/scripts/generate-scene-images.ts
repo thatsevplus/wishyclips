@@ -1,5 +1,5 @@
 /**
- * One-off: generates the 5 scene background pictures with Seedream and saves
+ * One-off: generates the 5 scene background pictures with Muse Image and saves
  * them into apps/web/public/scenes/. Needs HIGGSFIELD_API_KEY in the root .env.local.
  *
  *   pnpm --filter @bestwishes/video gen:scenes          # only missing files

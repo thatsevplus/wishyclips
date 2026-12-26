@@ -4,7 +4,11 @@ import { STYLES, type WishStyleKey } from "./styles";
 const NATURAL_FACES =
   "Faces stay natural and lifelike: any smile is relaxed and genuine, with normal teeth and eyes, never stretched, frozen or distorted.";
 
-/** Seedream: still preview built from the two face photos. */
+const VOICE_MATCH =
+  "Each voice matches the person speaking, as they appear in the image: a man speaks with a male voice and a woman with a female voice. " +
+  "Two men are two male voices, two women are two female voices, a man and a woman are one male and one female voice.";
+
+/** Muse Image: still preview built from the two face photos. */
 export function buildPreviewPrompt(input: { scene: SceneKey; style: WishStyleKey }): string {
   const scene = SCENE_DEFS[input.scene];
   const style = STYLES[input.style];
@@ -40,6 +44,7 @@ export function buildVideoPrompt(input: { scene: SceneKey; style: WishStyleKey; 
     NATURAL_FACES,
     `Audio: fireworks booming and crackling${style.sound ? `, ${style.sound}` : ""}, festive party ambience and a crowd cheering around them.`,
     `Voices: ${style.voice} Their lips move in sync with the words.`,
+    VOICE_MATCH,
     "No other words, no narration, no singing, no music.",
     "No added text, lettering or subtitles.",
   ].join(" ");

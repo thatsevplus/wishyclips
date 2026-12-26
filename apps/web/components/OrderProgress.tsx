@@ -9,6 +9,7 @@ import { MidnightGuide } from "./MidnightGuide";
 import { RedoButton } from "./RedoButton";
 import { ShareSheet } from "./ShareSheet";
 import { SoundVideo } from "./SoundVideo";
+import { WaitingLines } from "./WaitingLines";
 
 export function OrderProgress({ initial }: { initial: OrderView }) {
   const [order, setOrder] = useState(initial);
@@ -104,7 +105,7 @@ export function OrderProgress({ initial }: { initial: OrderView }) {
                 )}
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
                   <ChampagneLoader />
-                  <p className="text-sm text-champagne">Creating your video…</p>
+                  <WaitingLines />
                 </div>
               </div>
             )}

@@ -1,6 +1,6 @@
 /**
- * Both generations run through the Higgsfield API: the free preview still (Seedream)
- * and the paid video (Kling 4.5, which also generates the sound and the "Happy New Year!" voices).
+ * Both generations run through the Higgsfield API: the free preview still (Muse Image)
+ * and the paid video (Meta's Muse Video, which also generates the sound and the "Happy New Year!" voices).
  */
 import { buildPreviewPrompt, buildVideoPrompt } from "./prompts";
 import type { SceneKey } from "./scenes";
@@ -9,10 +9,10 @@ import type { WishStyleKey } from "./styles";
 export const VIDEO_DURATION_SECONDS = 5;
 
 const API = "https://api.higgsfield.ai";
-const videoModel = () => process.env.VIDEO_MODEL ?? "kling-video/v4.5-preview/image-to-video";
+const videoModel = () => process.env.VIDEO_MODEL ?? "meta/muse-video-2.0/reference-to-video";
 /** Muse takes reference images (@Image1); Kling takes the still as its first frame. */
 const isMuse = (model: string) => model.startsWith("meta/muse");
-const previewModel = () => process.env.HIGGSFIELD_PREVIEW_MODEL ?? "bytedance/seedream/v5.0/pro/edit";
+const previewModel = () => process.env.HIGGSFIELD_PREVIEW_MODEL ?? "meta/muse-image-2.0/edit";
 
 /**
  * Authenticated JSON call. A throttled request (429) was not accepted, so it is
@@ -67,13 +67,13 @@ export async function createPreview(input: {
 }) {
   const prompt = buildPreviewPrompt(input);
   const image_urls = await Promise.all(input.faces.map(uploadImage));
-  const id = await submit(previewModel(), { prompt, image_urls, resolution: "1.5k", aspect_ratio: "9:16" }, input.webhookUrl);
+  const id = await submit(previewModel(), { prompt, image_urls, resolution: "1k", aspect_ratio: "9:16" }, input.webhookUrl);
   return { id, prompt };
 }
 
 /** One-off artwork for the site (scripts/): text to image, waits for the result. */
 export async function generateImage(prompt: string, aspectRatio: "9:16" | "3:4"): Promise<Buffer> {
-  const id = await submit("bytedance/seedream/v5.0/pro/text-to-image", { prompt, resolution: "1.5k", aspect_ratio: aspectRatio });
+  const id = await submit("meta/muse-image-2.0/text-to-image", { prompt, resolution: "2k", aspect_ratio: aspectRatio });
   for (;;) {
     await new Promise((resolve) => setTimeout(resolve, 3000));
     const state = await getRequest(id);
