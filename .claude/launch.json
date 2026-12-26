@@ -1,6 +1,27 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "web", "runtimeExecutable": "pnpm", "runtimeArgs": ["--filter", "@bestwishes/web", "dev"], "port": 3000 }
+    {
+      "name": "web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@bestwishes/web",
+        "dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "web-ad",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@bestwishes/web",
+        "dev",
+        "-p",
+        "3001"
+      ],
+      "port": 3001
+    }
   ]
 }

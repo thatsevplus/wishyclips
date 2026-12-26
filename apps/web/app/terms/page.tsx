@@ -21,7 +21,7 @@ export default function TermsPage() {
       <p>
         {LEGAL.brand} lets you create short AI-generated New Year video greetings from two face photos, a
         scene and a style you choose. Preview images are generated with Seedream (ByteDance) through Higgsfield, and
-        videos with Muse Video (Meta) through Higgsfield. You share them yourself, by link or download.
+        videos with Kling (Kuaishou) through Higgsfield. You share them yourself, by link or download.
       </p>
 
       <h2>3. Free preview, then payment</h2>
@@ -34,8 +34,8 @@ export default function TermsPage() {
           The preview is a still picture only. <strong>No video is generated until payment is confirmed.</strong>
         </li>
         <li>
-          The paid video is animated from the exact preview image you approved. It has no voices: only fireworks and
-          festive sound, with a Happy New Year title. Your own message is sent as text with the link. Motion,
+          The paid video is animated from the exact preview image you approved. Its sound is AI-generated: fireworks,
+          festive ambience and the two people cheering &ldquo;Happy New Year&rdquo;, with a Happy New Year title. Your own message is sent as text with the link. Motion,
           expressions, lettering and audio are AI-generated and may vary.
         </li>
       </ul>

@@ -21,14 +21,16 @@ export function buildPreviewPrompt(input: { scene: SceneKey; style: WishStyleKey
 
 /**
  * Video model: animate the approved preview still (used as first frame).
- * No voices (the user's message travels as text with the link) and no lettering:
- * "Happy New Year" is stamped on afterwards (finish.ts) so it is never misspelled.
+ * The two people cheer "Happy New Year!" out loud (the voices are generated with the video),
+ * but nothing is written on screen: the lettering is stamped on afterwards (finish.ts)
+ * so it is never misspelled.
+ * `firstFrameRef` is how the model refers to the still: "@Image1" for Muse, "the first frame" for Kling.
  */
-export function buildVideoPrompt(input: { scene: SceneKey; style: WishStyleKey }): string {
+export function buildVideoPrompt(input: { scene: SceneKey; style: WishStyleKey; firstFrameRef?: string }): string {
   const scene = SCENE_DEFS[input.scene];
   const style = STYLES[input.style];
   return [
-    "A New Year's Eve video starting exactly from @Image1. Keep both people's faces identical to the image for the whole clip.",
+    `A New Year's Eve video starting exactly from ${input.firstFrameRef ?? "@Image1"}. Keep both people's faces identical to the image for the whole clip.`,
     "Identity is the priority over any action: same face shape, eyes, nose, mouth, skin, age, hair, facial hair and glasses in every frame, with no morphing, beautifying or swapping.",
     "Faces stay turned towards the camera and are never covered by hands, props, confetti or champagne spray.",
     "Camera: a steady medium close-up as in the image. Both faces stay large in frame the whole time: never zoom out, pull back or cut.",
@@ -36,8 +38,9 @@ export function buildVideoPrompt(input: { scene: SceneKey; style: WishStyleKey }
     `Setting: ${scene.setting}, fireworks bursting continuously in the sky.`,
     `Action: ${style.motion}.`,
     NATURAL_FACES,
-    `Audio: fireworks booming and crackling${style.sound ? `, ${style.sound}` : ""}, with festive party ambience.`,
-    "Absolutely no voices: nobody speaks, sings or shouts, mouths do not form words, no narration.",
+    `Audio: fireworks booming and crackling${style.sound ? `, ${style.sound}` : ""}, festive party ambience and a crowd cheering around them.`,
+    `Voices: ${style.voice} Their lips move in sync with the words.`,
+    "No other words, no narration, no singing, no music.",
     "No added text, lettering or subtitles.",
   ].join(" ");
 }

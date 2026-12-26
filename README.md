@@ -22,7 +22,7 @@ apps/web                      Next.js 16 (App Router), landing page = the app
   components/builder/         Builder, WishEditor, PreviewCard, OrderPanel
   public/demo/                ← one example per vibe (.jpg); add goofy.mp4 etc. to play clips
 packages/db                   Prisma 7 + Neon adapter (Order, Wish)
-packages/video                Seedream preview + Muse video (both on Higgsfield), scenes, styles, prompts
+packages/video                Seedream preview + Kling 4.5 video (both on Higgsfield), scenes, styles, prompts
 packages/shared               Client-safe pricing, New Year timezone math, phone validation
 ```
 
@@ -32,7 +32,7 @@ packages/shared               Client-safe pricing, New Year timezone math, phone
    straight to **Seedream 5.0 Pro** (on Higgsfield). **Face photos are never stored.** The 9:16 still is shown with a watermark.
 2. **Bundle.** 1 or 3 videos, each personalized in its own tab.
 3. **Checkout.** Every video needs an up-to-date preview. Then Stripe Checkout.
-4. **Paid.** **Muse Video 2.0** (Higgsfield) animates the approved still; ffmpeg trims it to 5s and stamps "Happy New Year".
+4. **Paid.** **Kling 4.5** (Higgsfield) animates the approved still, with sound and the two people cheering "Happy New Year!"; ffmpeg trims it to 5s and stamps "Happy New Year".
 5. **Done.** The MP4 is stored, and once every video is finished **Resend** emails the `/w/:slug` links.
 6. **Cron** (every minute): reminder emails 2h and 10min before the buyer's midnight, email retries, unpaid drafts purged after 48h,
    videos and links deleted after **30 days**.

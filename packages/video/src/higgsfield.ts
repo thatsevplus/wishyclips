@@ -1,6 +1,6 @@
 /**
  * Both generations run through the Higgsfield API: the free preview still (Seedream)
- * and the paid video (Meta's Muse Video).
+ * and the paid video (Kling 4.5, which also generates the sound and the "Happy New Year!" voices).
  */
 import { buildPreviewPrompt, buildVideoPrompt } from "./prompts";
 import type { SceneKey } from "./scenes";
@@ -9,7 +9,9 @@ import type { WishStyleKey } from "./styles";
 export const VIDEO_DURATION_SECONDS = 5;
 
 const API = "https://api.higgsfield.ai";
-const videoModel = () => process.env.VIDEO_MODEL ?? "meta/muse-video-2.0/reference-to-video";
+const videoModel = () => process.env.VIDEO_MODEL ?? "kling-video/v4.5-preview/image-to-video";
+/** Muse takes reference images (@Image1); Kling takes the still as its first frame. */
+const isMuse = (model: string) => model.startsWith("meta/muse");
 const previewModel = () => process.env.HIGGSFIELD_PREVIEW_MODEL ?? "bytedance/seedream/v5.0/pro/edit";
 
 /**
@@ -91,16 +93,17 @@ export async function createVideo(input: {
   seconds?: number;
   webhookUrl?: string;
 }) {
-  const prompt = buildVideoPrompt(input);
+  const model = videoModel();
+  const muse = isMuse(model);
+  const prompt = buildVideoPrompt({ ...input, firstFrameRef: muse ? "@Image1" : "the first frame" });
   const image = typeof input.firstFrame === "string" ? input.firstFrame : await uploadImage(input.firstFrame);
-  const id = await submit(videoModel(), {
-    prompt,
-    image_urls: [image],
-    // Whole seconds, 4 minimum.
-    duration: Math.max(4, Math.ceil(input.seconds ?? VIDEO_DURATION_SECONDS)),
-    resolution: "720p",
-    aspect_ratio: "9:16",
-  }, input.webhookUrl);
+  const seconds = Math.ceil(input.seconds ?? VIDEO_DURATION_SECONDS);
+  const body = muse
+    ? // Whole seconds, 4 minimum.
+      { prompt, image_urls: [image], duration: Math.max(4, seconds), resolution: "720p", aspect_ratio: "9:16" }
+    : // Kling: the 9:16 still sets the aspect ratio; 480p or 1080p only; sound is always generated.
+      { prompt, image_url: image, duration: Math.max(3, seconds), resolution: "1080p" };
+  const id = await submit(model, body, input.webhookUrl);
   return { id, prompt };
 }
 

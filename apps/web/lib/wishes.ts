@@ -71,7 +71,7 @@ async function failPreview(wish: Wish, error: string) {
   return prisma.wish.update({ where: { id: wish.id }, data: { previewStatus: "FAILED", error: error.slice(0, 1000) } });
 }
 
-// ─── Video (Muse) ──────────────────────────────────────────────────────
+// ─── Video (Kling) ──────────────────────────────────────────────────────
 
 /** Called once an order is paid. Animates the approved preview still. */
 export async function startVideo(wish: Wish): Promise<Wish> {
